@@ -6,7 +6,7 @@ description: Summarize database schema with shard keys, sort keys, and indexes (
 # /singlestore:explore — Schema summary
 
 1. If connection status is unknown, run **singlestore-setup** first (API key, **`ping`**, profile detection).
-2. Ask which **cluster** and **database** to explore if not specified. Use **`list_clusters`** / **`get_cluster`** for Helios workspace metadata (name, state, region, endpoint). **`resume_cluster`** first if the workspace is **SUSPENDED**.
+2. Ask which **cluster** and **database** to explore if not specified. Use **`list_clusters`** / **`get_cluster`** for Helios cluster metadata (name, state, region, endpoint). **`resume_cluster`** first if the cluster is **SUSPENDED**.
 3. Choose a **schema introspection path** based on available MCP tools:
 
    ### Path A — Hosted Helios (default plugin MCP)
@@ -21,9 +21,9 @@ description: Summarize database schema with shard keys, sort keys, and indexes (
    ### Path B — Local stdio MCP (`uvx singlestore-mcp-server start`)
 
    - Use **`run_sql`** against `information_schema` and/or **`SHOW CREATE TABLE`**, **`SHOW INDEX`**, etc.
-   - Pass the correct workspace/database parameters required by the tool.
+   - Pass the correct cluster/database parameters required by the tool.
 
 4. Produce a concise markdown summary grouped by table: inferred purpose, keys, store type, notable indexes.
-5. Flag tables missing **shard keys** on distributed workloads or obvious skew risks (apply plugin SQL rules).
+5. Flag tables missing **shard keys** on distributed workloads or obvious skew risks (apply plugin SQL rules). When explaining shard/sort keys or table types, use the **`singlestore-knowledge`** skill for accurate SingleStore terminology and tradeoffs.
 6. Stay read-only; no DDL/DML unless the user enabled writes (`SINGLESTORE_ALLOW_WRITES`) and confirmed.
 7. Do **not** use **`search_knowledge_base`** as a substitute for live schema; it is for SingleStore documentation, not the user’s database.

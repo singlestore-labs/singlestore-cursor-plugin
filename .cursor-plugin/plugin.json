@@ -14,7 +14,9 @@
     "mcp",
     "helios",
     "sql",
-    "vector"
+    "vector",
+    "query-tuning",
+    "skills"
   ],
   "logo": "assets/logo.svg",
   "repository": "https://github.com/singlestore-labs/singlestore-cursor-plugin",

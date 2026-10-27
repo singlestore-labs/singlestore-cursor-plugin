@@ -2,10 +2,13 @@
 
 ## Local dev: plugin commands or rules not showing
 
-- Open **this repo** as the workspace (not a parent folder).
+- **Option A:** Open **this repo** as the workspace (not a parent folder).
+- **Option B:** Sync to `~/.cursor/plugins/local/singlestore`, enable the local plugin in **Settings → Plugins**, reload—see README.
 - Restart Cursor after adding `.cursor/hooks.json` so `workspaceOpen` registers the plugin.
-- Check **Customize → Hooks** for errors from `.cursor/register-plugin.mjs`.
-- Run `npm run build` so plugin hooks can run `companion/dist/mcp-hook.js`.
+- Check **Customize → Hooks** for errors from `.cursor/register-plugin.mjs` (must emit `{ "pluginPaths": ["…"] }`).
+- Run `npm ci && npm run build && npm run validate` after clone or companion/skill changes.
+- Plugin MCP guardrails need `companion/dist/mcp-hook.js` (from `npm run build`).
+- Skills live under `skills/` (e.g. `singlestore-knowledge`); they are picked up with the plugin root—no extra manifest entry.
 - For MCP auth without marketplace **Configure**, use [`.cursor/mcp.json.example`](.cursor/mcp.json.example) → `.cursor/mcp.json` (gitignored).
 
 ## Hosted MCP returns 401 or “unauthorized”
@@ -47,5 +50,5 @@
 | ID | Impact |
 | --- | --- |
 | R1/R2 | Hosted URL + API key — configured in plugin `mcp.json` |
-| R3 | Self-managed / local Docker SQL without Helios workspace IDs |
+| R3 | Self-managed / local Docker SQL without Helios cluster IDs |
 | R4+ | Signup, scale, etc. (Beta) |

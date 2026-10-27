@@ -10,21 +10,72 @@ function stripSqlComments(sql) {
   out = out.replace(/--[^\n]*/g, " ");
   return out.trim();
 }
-function firstStatement(sql) {
+function splitSqlStatements(sql) {
   const stripped = stripSqlComments(sql);
-  const semi = stripped.indexOf(";");
-  return semi === -1 ? stripped : stripped.slice(0, semi).trim();
+  if (!stripped) {
+    return [];
+  }
+  const statements = [];
+  let start = 0;
+  let quote = null;
+  for (let i = 0; i < stripped.length; i++) {
+    const c = stripped[i];
+    const next = stripped[i + 1];
+    if (quote) {
+      if (c === quote) {
+        if (next === quote) {
+          i++;
+          continue;
+        }
+        quote = null;
+      }
+      continue;
+    }
+    if (c === "'" || c === '"' || c === "`") {
+      quote = c;
+      continue;
+    }
+    if (c === ";") {
+      const part = stripped.slice(start, i).trim();
+      if (part) {
+        statements.push(part);
+      }
+      start = i + 1;
+    }
+  }
+  const tail = stripped.slice(start).trim();
+  if (tail) {
+    statements.push(tail);
+  }
+  return statements;
+}
+function decisionRank(decision) {
+  switch (decision) {
+    case "deny":
+      return 3;
+    case "ask":
+      return 2;
+    case "allow":
+      return 1;
+  }
+}
+function strictestResult(a, b) {
+  const rankA = decisionRank(a.decision);
+  const rankB = decisionRank(b.decision);
+  if (rankB > rankA) {
+    return b;
+  }
+  if (rankA > rankB) {
+    return a;
+  }
+  return a.reason ? a : b;
 }
 function hasWhereClause(statement, verb) {
   const pattern = new RegExp(`\\b${verb}\\b[\\s\\S]*\\bWHERE\\b`, "i");
   return pattern.test(statement);
 }
-function classifySql(sql, allowWrites) {
-  if (!sql || !sql.trim()) {
-    return { decision: "allow" };
-  }
-  const statement = firstStatement(sql);
-  if (!statement) {
+function classifySingleStatement(statement, allowWrites) {
+  if (!statement.trim()) {
     return { decision: "allow" };
   }
   if (DESTRUCTIVE.test(statement) || ALTER_DROP.test(statement)) {
@@ -64,6 +115,20 @@ function classifySql(sql, allowWrites) {
     };
   }
   return { decision: "allow" };
+}
+function classifySql(sql, allowWrites) {
+  if (!sql || !sql.trim()) {
+    return { decision: "allow" };
+  }
+  const statements = splitSqlStatements(sql);
+  if (statements.length === 0) {
+    return { decision: "allow" };
+  }
+  let combined = { decision: "allow" };
+  for (const statement of statements) {
+    combined = strictestResult(combined, classifySingleStatement(statement, allowWrites));
+  }
+  return combined;
 }
 function extractSqlFromToolInput(toolInput) {
   let parsed;

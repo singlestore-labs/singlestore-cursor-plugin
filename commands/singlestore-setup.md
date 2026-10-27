@@ -14,7 +14,7 @@ description: Connect to SingleStore via hosted MCP (/singlestore:setup). Verify 
    - **`get_cluster`** (optional smoke test with one `cluster_id`)
 5. **Detect MCP profile** by inspecting available tools:
    - **Hosted Helios** (`mcp.singlestore.com`): management, knowledge, and agent tools (see step 6). Usually **no** direct **`run_sql`**.
-   - **Local stdio** (`uvx singlestore-mcp-server start`): includes **`run_sql`**, workspace/org helpers, notebooks, etc. per [MCP server docs](https://docs.singlestore.com/cloud/ai/singlestore-mcp-server/).
+   - **Local stdio** (`uvx singlestore-mcp-server start`): includes **`run_sql`**, cluster/org helpers, notebooks, etc. per [MCP server docs](https://docs.singlestore.com/cloud/ai/singlestore-mcp-server/).
 6. **Hosted tool inventory** (use what is present; do not assume every org has every agent app):
 
    | Area | Tools |

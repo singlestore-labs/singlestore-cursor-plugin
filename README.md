@@ -2,11 +2,11 @@
 
 Official Cursor plugin for [SingleStore](https://www.singlestore.com/): hosted MCP, schema exploration, guardrailed SQL, and a local Docker helper.
 
-**Current scope:** setup, explore, query, write guardrails, local SingleStore Free via Docker. Additional PRD commands ship in Beta.
+**Current scope:** setup, explore, query, write guardrails, SingleStore knowledge skill, local SingleStore Free via Docker.
 
 ## Install
 
-1. Install this plugin from the Cursor marketplace (or load the repo as a development plugin).
+1. Install from the Cursor marketplace, or load locally—see [Local plugin load](#local-plugin-load-no-marketplace) (open repo **or** `~/.cursor/plugins/local/singlestore`).
 2. Open **Plugins → Configure** and set:
    - **SINGLESTORE_MCP_API_KEY** — SingleStore Management API key (required for hosted MCP).
    - **SINGLESTORE_ALLOW_WRITES** — optional; set to `true` to allow DML/DDL through guardrails (default read-only).
@@ -20,6 +20,14 @@ Official Cursor plugin for [SingleStore](https://www.singlestore.com/): hosted M
 | `singlestore-explore` | Summarize schema, shard keys, indexes (`/singlestore:explore`) |
 | `singlestore-query` | Natural language → read-only SQL (`/singlestore:query`) |
 | `singlestore-local` | Start SingleStore Free in Docker (`/singlestore:local`) |
+
+## Skills
+
+| Skill | Description |
+| --- | --- |
+| `singlestore-knowledge` | SingleStore fundamentals + tuning ([`reference.md`](skills/singlestore-knowledge/reference.md)). Use for architecture, keys, table types, compatibility, and performance. |
+
+Entry point: [`skills/singlestore-knowledge/SKILL.md`](skills/singlestore-knowledge/SKILL.md). Cursor discovers skills under the plugin `skills/` directory.
 
 ## MCP profiles
 
@@ -53,9 +61,13 @@ If hosted MCP is unreachable, use local stdio (documented in [TROUBLESHOOTING.md
 
 Requires Python 3.10+ and [uvx](https://docs.astral.sh/uv/guides/tools/). OAuth is handled by the MCP server.
 
-## Local plugin load (Option A — no marketplace)
+## Local plugin load (no marketplace)
 
-This repo includes a **project** `workspaceOpen` hook so Cursor loads the folder as the SingleStore plugin when you open it as the workspace.
+Use **Option A** or **Option B**—not both required. Pick one way to load the plugin while developing or before the plugin is published.
+
+### Option A — Open this repo as the workspace
+
+This repo includes a **project** `workspaceOpen` hook (`.cursor/hooks.json` → `.cursor/register-plugin.mjs`) so Cursor registers the folder as the SingleStore plugin when it is the open workspace.
 
 1. **Open this repository** in Cursor (`File → Open Folder` → `singlestore-cursor-plugin`).
 2. **Build the guardrail hook** (once per clone / after companion changes):
@@ -66,11 +78,49 @@ This repo includes a **project** `workspaceOpen` hook so Cursor loads the folder
 
 3. **Restart Cursor** (or reload the window) so `workspaceOpen` runs.
 4. Confirm in **Customize → Hooks** that `.cursor/register-plugin.mjs` runs without errors.
-5. In **Agent** chat, type **`/`** and look for **`singlestore-setup`**, **`singlestore-explore`**, etc.
+5. In **Agent** chat, type **`/`** and look for **`singlestore-setup`**, **`singlestore-explore`**, **`singlestore-query`**, **`singlestore-local`**, etc.
 
-**API key for local dev:** marketplace **Configure** may not appear until the plugin is published. Copy [`.cursor/mcp.json.example`](.cursor/mcp.json.example) to **`.cursor/mcp.json`**, paste your Management API key, and reload MCP (**Settings → MCP**). That file is gitignored.
+Best when you edit the plugin **in this repo** and want hooks tied to the same folder.
+
+### Option B — Install under Cursor local plugins
+
+Copy or sync this repository into Cursor’s **local plugins** directory so the plugin loads from a fixed install path (works even when your day-to-day workspace is a different project).
+
+1. **Sync the plugin tree** (from your clone of this repo):
+
+   ```bash
+   PLUGIN_SRC=/path/to/singlestore-cursor-plugin
+   PLUGIN_DST="${HOME}/.cursor/plugins/local/singlestore"
+
+   mkdir -p "$(dirname "$PLUGIN_DST")"
+   rsync -av --delete \
+     --exclude node_modules --exclude .git --exclude .cursor \
+     "$PLUGIN_SRC/" "$PLUGIN_DST/"
+   cd "$PLUGIN_DST" && npm ci && npm run build && npm run validate
+   ```
+
+   Or clone directly into `~/.cursor/plugins/local/singlestore` and run `npm ci && npm run build` there.
+
+2. In Cursor, open **Settings → Plugins** (or **Customize → Plugins**) and **enable** the local **SingleStore** plugin if it is not already on.
+3. **Reload the window** so commands, rules, skills, and plugin `mcp.json` are picked up.
+4. Confirm **`/`** shows **`singlestore-setup`**, **`singlestore-explore`**, etc.
+
+After plugin changes in your dev clone, run the **rsync** (or pull + build) step again to refresh `~/.cursor/plugins/local/singlestore`.
+
+Best when you work in **another repo** but still want SingleStore commands/skills globally from the local plugin install.
+
+### MCP API key (both options)
+
+Marketplace **Configure** may not appear until the plugin is published.
+
+| Option | Where to put the Management API key |
+| --- | --- |
+| **A** (this repo open) | Copy [`.cursor/mcp.json.example`](.cursor/mcp.json.example) → **`.cursor/mcp.json`** in this repo (gitignored), then reload MCP. |
+| **B** (local plugins dir) | **Plugins → Configure** for SingleStore when shown, **or** user/workspace MCP settings with the same hosted URL and Bearer token as plugin [`mcp.json`](mcp.json). |
 
 Optional: set `SINGLESTORE_ALLOW_WRITES` in plugin **Configure** when available; for hook testing you can export `SINGLESTORE_ALLOW_WRITES=true` in the environment before launching Cursor.
+
+Skills (e.g. **`singlestore-knowledge`**) live under [`skills/`](skills/); run `npm run validate` after changing commands, rules, or skills.
 
 ## Development
 

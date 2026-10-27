@@ -180,6 +180,15 @@ async function validateComponentFrontmatter() {
       }
     }
   }
+
+  const skillsDir = path.join(pluginDir, "skills");
+  if (await pathExists(skillsDir)) {
+    for (const file of await walkFiles(skillsDir)) {
+      if (path.basename(file) === "SKILL.md") {
+        await validateFrontmatterFile(file, "skill", ["name", "description"]);
+      }
+    }
+  }
 }
 
 async function main() {
