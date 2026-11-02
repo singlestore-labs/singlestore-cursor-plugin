@@ -13,6 +13,6 @@
   "devDependencies": {
     "esbuild": "^0.25.0",
     "typescript": "^5.8.2",
-    "vitest": "^3.0.9"
+    "vitest": "^4.1.11"
   }
 }
