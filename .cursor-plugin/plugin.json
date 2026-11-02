@@ -1,0 +1,41 @@
+{
+  "name": "singlestore",
+  "displayName": "SingleStore",
+  "version": "1.0.0",
+  "description": "Official SingleStore plugin for Cursor: hosted MCP, schema exploration, guardrailed SQL, and local Docker helpers.",
+  "author": {
+    "name": "SingleStore",
+    "email": "connectors@singlestore.com"
+  },
+  "license": "MIT",
+  "keywords": [
+    "singlestore",
+    "database",
+    "mcp",
+    "helios",
+    "sql",
+    "vector",
+    "query-tuning",
+    "skills"
+  ],
+  "logo": "assets/logo.svg",
+  "repository": "https://github.com/singlestore-labs/singlestore-cursor-plugin",
+  "homepage": "https://docs.singlestore.com/cloud/ai/singlestore-mcp-server/",
+  "variables": {
+    "type": "object",
+    "properties": {
+      "SINGLESTORE_MCP_API_KEY": {
+        "type": "string",
+        "title": "SingleStore Management API key",
+        "description": "API key for https://mcp.singlestore.com/mcp (sent as Bearer token)."
+      },
+      "SINGLESTORE_ALLOW_WRITES": {
+        "type": "string",
+        "title": "Allow write SQL",
+        "description": "Set to true to allow DML/DDL via MCP after guardrail checks. Default is read-only.",
+        "enum": ["true", "false"]
+      }
+    },
+    "required": ["SINGLESTORE_MCP_API_KEY"]
+  }
+}

@@ -1,0 +1,13 @@
+---
+description: SingleStore SQL and schema design idioms for Helios and self-managed clusters
+alwaysApply: true
+---
+
+When working with SingleStore (not generic MySQL):
+
+- Every distributed table needs an explicit **shard key** (`SHARD KEY`) chosen for even data distribution and join locality; explain the choice.
+- Consider **sort keys** for columnstore tables and common filter/join columns.
+- Choose **ROWSTORE** vs **COLUMNSTORE** deliberately: rowstore for OLTP point lookups and frequent updates; columnstore for analytics and large scans.
+- Use SingleStore **vector** types and indexes for embeddings; combine with full-text or filters for **hybrid search**, not only pure vector distance.
+- Prefer SingleStore-native features (pipelines, reference tables where appropriate) over porting Postgres-only patterns.
+- Generated DDL must state shard key, sort key (if any), and table type with brief reasoning.

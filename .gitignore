@@ -12,3 +12,13 @@
 *.log
 tmp/
 temp/
+
+# Node
+node_modules/
+
+# Local SingleStore Free credentials
+.singlestore-free-dev.env
+**/.singlestore-free-dev.env
+
+# Local MCP override (copy from .cursor/mcp.json.example)
+.cursor/mcp.json

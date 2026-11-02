@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeMCPExecution": [
+      {
+        "command": "node ${CURSOR_PLUGIN_ROOT}/companion/dist/mcp-hook.js",
+        "failClosed": true
+      }
+    ]
+  }
+}
