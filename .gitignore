@@ -13,6 +13,9 @@
 tmp/
 temp/
 
+# Cursor local plans (see .cursor/.gitignore)
+.cursor/plans/
+
 # Node
 node_modules/
 

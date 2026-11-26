@@ -2,10 +2,7 @@
 
 ## Local dev: plugin commands or rules not showing
 
-- **Option A:** Open **this repo** as the workspace (not a parent folder).
-- **Option B:** Sync to `~/.cursor/plugins/local/singlestore`, enable the local plugin in **Settings → Plugins**, reload—see README.
-- Restart Cursor after adding `.cursor/hooks.json` so `workspaceOpen` registers the plugin.
-- Check **Customize → Hooks** for errors from `.cursor/register-plugin.mjs` (must emit `{ "pluginPaths": ["…"] }`).
+- Sync to `~/.cursor/plugins/local/singlestore`, enable the local plugin in **Settings → Plugins**, reload—see README.
 - Run `npm ci && npm run build && npm run validate` after clone or companion/skill changes.
 - Plugin MCP guardrails need `companion/dist/mcp-hook.js` (from `npm run build`).
 - Skills live under `skills/` (e.g. `singlestore-knowledge`); they are picked up with the plugin root—no extra manifest entry.
