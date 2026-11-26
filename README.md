@@ -41,7 +41,7 @@ Commands **singlestore-setup**, **singlestore-explore**, and **singlestore-query
 ## Guardrails
 
 - Read-only SQL by default; writes require `SINGLESTORE_ALLOW_WRITES=true`.
-- Destructive statements (`DROP`, `TRUNCATE`, unbounded `DELETE`/`UPDATE`) require user confirmation via the MCP hook (`ask`).
+- Destructive statements (`DROP`, `TRUNCATE`, `ALTER ... DROP`, unbounded `DELETE`/`UPDATE`) are denied in read-only mode; with writes enabled they still require user confirmation via the MCP hook (`ask`).
 - Hook enforcement targets MCP **`run_sql`** (stdio MCP); hosted agent tools have their own read-only constraints on the server.
 
 ## Local MCP fallback
