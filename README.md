@@ -33,10 +33,10 @@ Entry point: [`skills/singlestore-knowledge/SKILL.md`](skills/singlestore-knowle
 
 ## MCP profiles
 
-| Transport | Config | Typical SQL path |
-| --- | --- | --- |
-| **Hosted Helios** (plugin default) | `mcp.json` → `https://mcp.singlestore.com/mcp` | Management tools (`list_clusters`, …); schema/query via **`chat_with_query_tuning_agent`** when Aura is enabled—not direct **`run_sql`**. |
-| **Local stdio** | `uvx singlestore-mcp-server start` | Direct **`run_sql`** (see fallback below). |
+| Transport                          | Config                                         | Typical SQL path                                                                                                                  |
+| ---------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **Hosted Helios** (plugin default) | `mcp.json` → `https://mcp.singlestore.com/mcp` | Management tools (`list_clusters`, …); schema/query via `chat_with_query_tuning_agent` when Aura is enabled—not direct `run_sql`. |
+| **Local stdio**                    | `uvx singlestore-mcp-server start`             | Direct `run_sql` (see fallback below).                                                                                            |
 
 Commands **singlestore-setup**, **singlestore-explore**, and **singlestore-query** branch on which tools the connected server exposes.
 
@@ -72,23 +72,21 @@ Requires Python 3.10+ and [uvx](https://docs.astral.sh/uv/guides/tools/). OAuth 
 Copy or sync this repository into Cursor’s **local plugins** directory so the plugin loads from a fixed install path (works when this repo is open or when your day-to-day workspace is a different project).
 
 1. **Sync the plugin tree** (from your clone of this repo):
-
    ```bash
-   PLUGIN_SRC=/path/to/singlestore-cursor-plugin
-   PLUGIN_DST="${HOME}/.cursor/plugins/local/singlestore"
+    PLUGIN_SRC=/path/to/singlestore-cursor-plugin
+    PLUGIN_DST="${HOME}/.cursor/plugins/local/singlestore"
 
-   mkdir -p "$(dirname "$PLUGIN_DST")"
-   rsync -av --delete \
-     --exclude node_modules --exclude .git --exclude .cursor \
-     "$PLUGIN_SRC/" "$PLUGIN_DST/"
-   cd "$PLUGIN_DST" && npm ci && npm run build && npm run validate
+    mkdir -p "$(dirname "$PLUGIN_DST")"
+    rsync -av --delete \
+      --exclude node_modules --exclude .git --exclude .cursor \
+      "$PLUGIN_SRC/" "$PLUGIN_DST/"
+    cd "$PLUGIN_DST" && npm ci && npm run build && npm run validate
    ```
 
-   Or clone directly into `~/.cursor/plugins/local/singlestore` and run `npm ci && npm run build` there.
-
+    Or clone directly into `~/.cursor/plugins/local/singlestore` and run `npm ci && npm run build` there.
 2. In Cursor, open **Settings → Plugins** (or **Customize → Plugins**) and **enable** the local **SingleStore** plugin if it is not already on.
 3. **Reload the window** so commands, rules, skills, and plugin `mcp.json` are picked up.
-4. Confirm **`/`** shows **`singlestore-setup`**, **`singlestore-explore`**, etc.
+4. Confirm `/` shows `singlestore-setup`, `singlestore-explore`, etc.
 
 After plugin changes in your dev clone, run the **rsync** (or pull + build) step again to refresh `~/.cursor/plugins/local/singlestore`.
 
@@ -103,7 +101,7 @@ The hosted server uses OAuth, so no API key is needed for MCP. Marketplace **Con
 
 Optional: set `SINGLESTORE_ALLOW_WRITES` in plugin **Configure** when available; for hook testing you can export `SINGLESTORE_ALLOW_WRITES=true` in the environment before launching Cursor.
 
-Skills (e.g. **`singlestore-knowledge`**) live under [`skills/`](skills/); run `npm run validate` after changing commands, rules, or skills.
+Skills (e.g. `singlestore-knowledge`) live under [`skills/`](skills/); run `npm run validate` after changing commands, rules, or skills.
 
 ## Development
 
