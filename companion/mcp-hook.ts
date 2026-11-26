@@ -14,8 +14,6 @@ type HookOutput = {
   agent_message?: string;
 };
 
-const SQL_TOOLS = new Set(["run_sql", "execute_sql", "sql"]);
-
 function writesAllowed(): boolean {
   const value = process.env.SINGLESTORE_ALLOW_WRITES?.trim().toLowerCase();
   return value === "true" || value === "1" || value === "yes";
@@ -38,17 +36,7 @@ export function handleHookInput(input: HookInput): HookOutput {
     return { permission: "allow" };
   }
 
-  const toolName = input.tool_name ?? "";
-  const toolInput = input.tool_input ?? "";
-
-  if (!SQL_TOOLS.has(toolName)) {
-    const sql = extractSqlFromToolInput(toolInput);
-    if (!sql) {
-      return { permission: "allow" };
-    }
-  }
-
-  const sql = extractSqlFromToolInput(toolInput);
+  const sql = extractSqlFromToolInput(input.tool_input ?? "");
   if (!sql) {
     return { permission: "allow" };
   }

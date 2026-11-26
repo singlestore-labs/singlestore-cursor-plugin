@@ -35,6 +35,7 @@ require_docker() {
 }
 
 stop_container() {
+  require_docker
   if docker ps -a --format '{{.Names}}' | grep -qx "$CONTAINER_NAME"; then
     docker stop "$CONTAINER_NAME" >/dev/null 2>&1 || true
     echo "Stopped container: $CONTAINER_NAME"
@@ -63,22 +64,37 @@ start_container() {
       docker pull "$IMAGE"
       docker run -d \
         --name "$CONTAINER_NAME" \
-        -p "${HOST_PORT}:3306" \
+        -p "127.0.0.1:${HOST_PORT}:3306" \
         -e ROOT_PASSWORD="${SINGLESTORE_ROOT_PASSWORD:-singlestore}" \
         "$IMAGE" >/dev/null
       echo "Created container: $CONTAINER_NAME"
     fi
   fi
 
-  ROOT_PASSWORD="${SINGLESTORE_ROOT_PASSWORD:-singlestore}"
+  # A reused container keeps the port and password it was created with, so read them back.
+  local binding actual_port root_password
+  binding="$(docker port "$CONTAINER_NAME" 3306/tcp 2>/dev/null | head -n 1 || true)"
+  actual_port="${binding##*:}"
+  actual_port="${actual_port:-$HOST_PORT}"
+  root_password="$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$CONTAINER_NAME" |
+    sed -n 's/^ROOT_PASSWORD=//p' | head -n 1 || true)"
+
+  if [[ "$binding" == 0.0.0.0:* || "$binding" == "[::]:"* ]]; then
+    echo "Warning: ${CONTAINER_NAME} is reachable from other machines (${binding})." >&2
+    echo "         Recreate it with --rm and re-run to bind to 127.0.0.1 only." >&2
+  fi
+
   mkdir -p "$(dirname "$CREDS_FILE")"
-  cat >"$CREDS_FILE" <<ENV
+  (
+    umask 077
+    cat >"$CREDS_FILE" <<ENV
 # SingleStore Free local dev (do not commit)
 SINGLESTORE_HOST=127.0.0.1
-SINGLESTORE_PORT=${HOST_PORT}
+SINGLESTORE_PORT=${actual_port}
 SINGLESTORE_USER=root
-SINGLESTORE_PASSWORD=${ROOT_PASSWORD}
+SINGLESTORE_PASSWORD=${root_password}
 ENV
+  )
   chmod 600 "$CREDS_FILE" 2>/dev/null || true
 
   cat <<OUT
@@ -86,9 +102,9 @@ ENV
 SingleStore Free is running locally.
 
   Host:     127.0.0.1
-  Port:     ${HOST_PORT}
+  Port:     ${actual_port}
   User:     root
-  Password: (see SINGLESTORE_ROOT_PASSWORD or default 'singlestore')
+  Password: (stored in ${CREDS_FILE})
 
 Connection hints saved to: ${CREDS_FILE}
 

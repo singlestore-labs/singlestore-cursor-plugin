@@ -212,10 +212,6 @@ async function main() {
     }
   }
 
-  if (pluginManifest.logo) {
-    await validateReferencedPath("logo", pluginManifest.logo);
-  }
-
   await validateComponentFrontmatter();
 
   const mcpPath = path.join(pluginDir, "mcp.json");

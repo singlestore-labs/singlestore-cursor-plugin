@@ -17,6 +17,8 @@ description: Connect to SingleStore via hosted MCP (/singlestore:setup). Verify 
    - **Local stdio** (`uvx singlestore-mcp-server start`): includes **`run_sql`**, cluster/org helpers, notebooks, etc. per [MCP server docs](https://docs.singlestore.com/cloud/ai/singlestore-mcp-server/).
 6. **Hosted tool inventory** (use what is present; do not assume every org has every agent app):
 
+   Before relying on a tool below, confirm it is **enabled for the connected MCP server** in Cursor (**Settings → MCP** → `singlestore` → tools). Only call tools that appear there; a duplicate or disabled server can hide tools or surface a different profile.
+
    | Area | Tools |
    | --- | --- |
    | Health | `ping` |
