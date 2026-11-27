@@ -109,7 +109,7 @@ SingleStore Free is running locally.
 Connection hints saved to: ${CREDS_FILE}
 
 Next: use hosted Helios MCP for cloud clusters, or configure MCP stdio fallback
-for local TCP once DB-credential mode is available (MCP R3).
+for local TCP once DB-credential mode is available.
 
 OUT
 }

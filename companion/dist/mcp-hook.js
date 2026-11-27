@@ -232,6 +232,32 @@ function extractSqlFromToolInput(toolInput) {
 }
 
 // companion/mcp-hook.ts
+var SINGLESTORE_LAUNCH_MARKERS = ["singlestore-mcp-server", "singlestore_mcp_server"];
+function isSingleStoreLaunchCommand(command) {
+  const normalized = command.toLowerCase();
+  return SINGLESTORE_LAUNCH_MARKERS.some((marker) => normalized.includes(marker));
+}
+var SINGLESTORE_HOSTS = /* @__PURE__ */ new Set(["mcp.singlestore.com"]);
+function isSingleStoreServer(input) {
+  if (input.mcp_server_name === "singlestore") {
+    return true;
+  }
+  if (input.command && isSingleStoreLaunchCommand(input.command)) {
+    return true;
+  }
+  for (const candidate of [input.mcp_server_url, input.url]) {
+    if (!candidate) {
+      continue;
+    }
+    try {
+      if (SINGLESTORE_HOSTS.has(new URL(candidate).hostname)) {
+        return true;
+      }
+    } catch {
+    }
+  }
+  return false;
+}
 function writesAllowed() {
   const value = process.env.SINGLESTORE_ALLOW_WRITES?.trim().toLowerCase();
   return value === "true" || value === "1" || value === "yes";
@@ -248,7 +274,7 @@ async function readStdin() {
   return Buffer.concat(chunks).toString("utf8");
 }
 function handleHookInput(input) {
-  if (input.mcp_server_name !== "singlestore") {
+  if (!isSingleStoreServer(input)) {
     return { permission: "allow" };
   }
   const sql = extractSqlFromToolInput(input.tool_input ?? "");
@@ -304,5 +330,6 @@ if (isDirectRun) {
   });
 }
 export {
-  handleHookInput
+  handleHookInput,
+  isSingleStoreServer
 };

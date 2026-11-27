@@ -38,15 +38,18 @@ Entry point: [`skills/singlestore-knowledge/SKILL.md`](skills/singlestore-knowle
 
 Commands **singlestore-setup**, **singlestore-explore**, and **singlestore-query** branch on which tools the connected server exposes.
 
+The hosted MCP server is built around Helios clusters and needs a Helios account and API key. It cannot reach a local Docker SingleStore instance. For that container, query from a terminal client (see [TROUBLESHOOTING.md](TROUBLESHOOTING.md)). If you ask the agent to run SQL against it in the terminal, that SQL bypasses the plugin's MCP guardrails, and SingleStore is not responsible for that path.
+
 ## Guardrails
 
 - Read-only SQL by default; writes require `SINGLESTORE_ALLOW_WRITES=true`.
 - Destructive statements (`DROP`, `TRUNCATE`, `ALTER ... DROP`, unbounded `DELETE`/`UPDATE`) are denied in read-only mode; with writes enabled they still require user confirmation via the MCP hook (`ask`).
-- Hook enforcement targets MCP **`run_sql`** (stdio MCP); hosted agent tools have their own read-only constraints on the server.
+- Hook enforcement applies only to SQL the plugin can see in the tool input, which means MCP `run_sql` (local stdio MCP).
+- On **hosted Helios**, `chat_with_query_tuning_agent` receives a natural-language request and the SingleStore agent writes and runs the SQL server-side. The plugin hook cannot inspect that SQL, so `SINGLESTORE_ALLOW_WRITES` and the destructive-statement rules above do **not** apply to it. Read-only behavior there depends on the hosted service, which this plugin does not verify. Use local stdio MCP if you need the plugin's SQL guardrails enforced on every statement.
 
 ## Local MCP fallback
 
-If hosted MCP is unreachable, use local stdio (documented in [TROUBLESHOOTING.md](TROUBLESHOOTING.md)):
+If hosted MCP is unreachable, use local stdio (documented in [TROUBLESHOOTING.md](TROUBLESHOOTING.md)). Use the server name `singlestore`: the guard recognizes the server by that name, by its `singlestore-mcp-server` launch command, or by the hosted `mcp.singlestore.com` URL, so a different name is still guarded, but `singlestore` is the expected setup.
 
 ```json
 {
