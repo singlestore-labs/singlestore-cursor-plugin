@@ -6,7 +6,51 @@ type HookInput = {
   tool_name?: string;
   tool_input?: string;
   mcp_server_name?: string;
+  /** Stdio servers: the launch command and arguments. */
+  command?: string;
+  /** HTTP/SSE servers: the server URL. */
+  url?: string;
+  mcp_server_url?: string;
 };
+
+/**
+ * A stdio launch command is treated as SingleStore if it contains `singlestore-mcp-server`
+ * anywhere (case-insensitive), so version pins (`@1.2.3`, `==1.2.3`), Windows paths and `.exe`
+ * suffixes are all covered. `singlestore_mcp_server` covers `python -m` module invocations.
+ */
+const SINGLESTORE_LAUNCH_MARKERS = ["singlestore-mcp-server", "singlestore_mcp_server"];
+
+function isSingleStoreLaunchCommand(command: string): boolean {
+  const normalized = command.toLowerCase();
+  return SINGLESTORE_LAUNCH_MARKERS.some((marker) => normalized.includes(marker));
+}
+const SINGLESTORE_HOSTS = new Set(["mcp.singlestore.com"]);
+
+/**
+ * Recognize the SingleStore MCP server by its configured name, its stdio launch
+ * command, or its hosted URL, so the guard still applies if the user named it differently.
+ */
+export function isSingleStoreServer(input: HookInput): boolean {
+  if (input.mcp_server_name === "singlestore") {
+    return true;
+  }
+  if (input.command && isSingleStoreLaunchCommand(input.command)) {
+    return true;
+  }
+  for (const candidate of [input.mcp_server_url, input.url]) {
+    if (!candidate) {
+      continue;
+    }
+    try {
+      if (SINGLESTORE_HOSTS.has(new URL(candidate).hostname)) {
+        return true;
+      }
+    } catch {
+      // Not a valid URL; ignore.
+    }
+  }
+  return false;
+}
 
 type HookOutput = {
   permission: "allow" | "deny" | "ask";
@@ -32,7 +76,7 @@ async function readStdin(): Promise<string> {
 }
 
 export function handleHookInput(input: HookInput): HookOutput {
-  if (input.mcp_server_name !== "singlestore") {
+  if (!isSingleStoreServer(input)) {
     return { permission: "allow" };
   }
 

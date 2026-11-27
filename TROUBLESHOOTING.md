@@ -40,12 +40,5 @@
 - Docker must be installed and running.
 - Script: `bash scripts/start-singlestore-free.sh` (`--stop`, `--rm` supported).
 - Credentials are written under `~/.singlestore-free-dev.env` (not committed).
-- Connecting the **agent** to a local instance via MCP may require MCP team **R3** (DB credential mode); until then, use Helios hosted MCP for agent SQL.
-
-## MCP team dependencies
-
-| ID | Impact |
-| --- | --- |
-| R1/R2 | Hosted URL + API key — configured in plugin `mcp.json` |
-| R3 | Self-managed / local Docker SQL without Helios cluster IDs |
-| R4+ | Signup, scale, etc. (Beta) |
+- The hosted MCP server (`https://mcp.singlestore.com/mcp`) is built around Helios clusters. It cannot reach this local container, so it cannot run SQL against it.
+- Chat-driven SQL against the local container needs the MCP server's database-credential mode, which is not available yet. Until then, query the container from a terminal client (`mysql` or `docker exec`).
