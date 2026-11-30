@@ -12,13 +12,16 @@ metadata:
 
 # Deploy to SingleStore Helios
 
-Walks through deploying to **SingleStore Helios** (managed cloud): account, API key, cluster
-creation, schema/data migration, verification, and app configuration. Follow the steps in order.
+Walks through deploying to **SingleStore Helios** (managed cloud): account, cluster creation,
+schema/data migration, verification, and app configuration. Follow the steps in order.
 
-SingleStore has **no dedicated provisioning CLI** (unlike `clickhousectl`). Provisioning goes
-through the **Management API** (`https://api.singlestore.com`), the **Terraform provider**, the
-**Python SDK / Fusion SQL**, or the **Cloud Portal**. The hosted MCP server can list, inspect,
-suspend and resume clusters but **cannot create them**.
+SingleStore has no dedicated provisioning CLI. Provisioning goes through the hosted **MCP
+`create_cluster` tool**, the **Management API** (`https://api.singlestore.com`), the **Terraform
+provider**, the **Python SDK / Fusion SQL**, or the **Cloud Portal**.
+
+Terminology: Management API v2 calls the deployable unit a **cluster** (it replaces the older
+"workspace" + "workspace group" pair). Older docs, SDK versions, and Fusion commands still use
+the workspace names.
 
 ## When to apply
 
@@ -30,10 +33,17 @@ suspend and resume clusters but **cannot create them**.
 ## Guardrails (always)
 
 - Creating, resizing, suspending, or deleting clusters, and running DDL/DML, are **write
-  operations**. Show the exact command or body and get **explicit user confirmation** first.
-  Writes over MCP also require `SINGLESTORE_ALLOW_WRITES=true`.
-- **Never** ask the user to paste API keys or passwords into chat. Keys live in **Cursor
-  Plugins -> Configure** (`SINGLESTORE_MCP_API_KEY`) or a shell env var / secrets manager.
+  operations**. Show the exact command, tool call, or request body and get **explicit user
+  confirmation** first.
+- `SINGLESTORE_ALLOW_WRITES` and the plugin hook only inspect **SQL** sent to MCP `run_sql`
+  (local stdio MCP). They do **not** gate cluster tools (`create_cluster`, `suspend_cluster`,
+  `resume_cluster`), `chat_with_*` agents, `curl`/Terraform/SDK calls, or terminal SQL clients.
+  Confirmation in chat is the control for those.
+- The hosted MCP server has no `run_sql`. The user/CLI steps below (Steps 4-6) run SQL from a
+  terminal client, which bypasses the MCP hook. Give the user the exact commands; do not put
+  passwords in them.
+- **Never** ask the user to paste API keys or passwords into chat. Store the Management API key in
+  a shell env var or secrets manager (see Step 2).
 - Always confirm before `DROP`, `TRUNCATE`, `DELETE`/`UPDATE` without `WHERE`, or terminating a cluster.
 - Do not use `0.0.0.0/0` firewall ranges for production; use the app's egress IPs or Private
   Link / Private Service Connect.
@@ -51,16 +61,25 @@ If not, explain:
 > (shared cluster, 1 GB compressed storage, **not for production**) and trial credits are
 > available to get started.
 
-Sign up at <https://portal.singlestore.com> (email, Google, or GitHub). Wait for the user to
-confirm they are in the portal before continuing.
+Sign up at <https://portal.singlestore.com>. Wait for the user to confirm they are in the portal
+before continuing.
 
-Note the **edition/project**: clusters belong to a **project** (Standard, Enterprise, Premium,
-Dedicated, or Shared). Production workloads should not run on the Shared edition.
+Note the **edition/project**: clusters belong to a **project** (editions: **Shared**, **Standard**,
+**Enterprise**). Production workloads should not run on the Shared edition.
+
+**Shared edition limits** (Steps 3-5 below mostly do not apply to it):
+
+- AWS `us-east-1` only; size is not configurable.
+- One database per cluster; `CREATE DATABASE` / `DROP DATABASE` are disabled; 10 tables max.
+- No rowstore tables, no reference tables, no CDC-in pipelines, no automated backups.
+- No firewall configuration, Private Link, SSO, or audit logs.
+- To move to Standard/Enterprise, back up the database and restore it there.
 
 ## Step 2: Create a Management API key
 
-Required for all provisioning (Management API, Terraform, Python SDK). It is the same key used by
-the plugin's hosted MCP server.
+Required for the Management API, Terraform, and the Python SDK. Skip this step if you only use the
+Cloud Portal or the MCP `create_cluster` tool: the plugin's hosted MCP server signs in with
+OAuth and never uses this key.
 
 In the Cloud Portal:
 
@@ -69,11 +88,20 @@ In the Cloud Portal:
 3. Give it a name (for example `deploy`) and an **expiration date**, then **Create**.
 4. Copy the key immediately - it is **shown only once**.
 
-Tell the user to store it outside chat, for example:
+Tell the user to store it outside chat. Each tool reads a different variable:
+
+| Tool | Environment variable |
+| --- | --- |
+| `curl` examples below | `S2_API_KEY` (skill-local name) |
+| Terraform provider | `SINGLESTOREDB_API_KEY` |
+| Python SDK | `SINGLESTOREDB_MANAGEMENT_TOKEN` |
 
 ```bash
 export S2_API_KEY='<paste-locally>'   # or load from a secrets manager
 ```
+
+The plugin's optional `SINGLESTORE_MCP_API_KEY` setting is not guaranteed to be exported to
+the agent's shell; do not assume it is. Set the variables above in the user's own shell.
 
 Recommended hardening: **Configuration -> API Keys -> Security -> Only allow access from
 specified IP addresses** (default is "allow from anywhere"). Keys are per organization and can
@@ -86,8 +114,8 @@ curl -s https://api.singlestore.com/v2/projects \
   -H "Authorization: Bearer $S2_API_KEY" -H 'accept: application/json'
 ```
 
-Or, with the plugin's MCP server enabled, call **`ping`** then **`list_projects`** /
-**`list_clusters`**. See `/singlestore:setup`.
+Or, with the plugin's MCP server enabled, call **`ping`**, **`list_organizations`**, then
+**`list_projects`** / **`list_clusters`**. See `/singlestore:setup`.
 
 ## Step 3: Create a cluster
 
@@ -95,23 +123,41 @@ Provisioning is a **mutating** operation - confirm with the user first. Gather:
 
 | Input | How to get it |
 | --- | --- |
-| Project ID | MCP `list_projects` or `GET /v2/projects` |
-| Cloud + region | `GET /v2/regions` (provider `AWS`/`GCP`/`Azure`, region code e.g. `us-west-2`) or Fusion `SHOW REGIONS` |
-| Size | `S-00` (2 vCPU/16 GB), `S-0` (4/32), `S-1` (8/64), `S-2` (16/128), larger for prod. See [sizing guidelines](https://docs.singlestore.com/cloud/getting-started-with-singlestore-helios/singlestore-helios-sizing-guidelines/) |
+| Project | MCP `list_projects`, `GET /v2/projects` (ID), or Terraform `singlestoredb_projects` data source (name) |
+| Cloud + region | MCP `list_regions` or `GET /v2/regions`. Use provider `AWS`/`GCP`/`Azure` and the **region code** (`regionName` in the API, for example `us-west-2`), not the display name |
+| Size | `S-00`, `S-0`, `S-1`, `S-2`, ... larger for prod (the sizing page lists S-4 at 32 vCPU / 256 GB). See [sizing guidelines](https://docs.singlestore.com/cloud/getting-started-with-singlestore-helios/singlestore-helios-sizing-guidelines/) |
 | Deployment type | `PRODUCTION` (default) or `NON-PRODUCTION` |
-| Firewall ranges | CIDRs allowed to connect (an empty list blocks all inbound) |
-| Auto-suspend | Off by default for standard users; `IDLE` or `SCHEDULED` saves cost for dev/test |
+| Firewall ranges | CIDRs allowed to connect. An empty list **blocks all inbound** on the v2 cluster API (`/v2/clusters`, `singlestoredb_cluster`, `manage_clusters()`, `CREATE CLUSTER`) |
+| Auto-suspend | Disabled by default for standard users (trial users default to `IDLE` after 20 minutes; `SCHEDULED` is not available on trial). `IDLE` or `SCHEDULED` saves cost for dev/test |
 
 > Sizing note: S-00 to S-2 suit dev/test and low-concurrency work. Size production from the
 > **working set** (it must fit the persistent cache), ingest rate, latency SLA, and concurrency.
 
-A cluster = **workspace group + workspace** created together. One group holds up to five
-workspaces and shares one admin password and firewall.
+A cluster in the API is a **workspace group + workspace created together**. One group holds up
+to five clusters and shares one admin password and firewall.
 
-### Option A: Management API (curl)
+### Option A: Hosted MCP `create_cluster`
 
-`POST /v2/clusters` creates the group and workspace in one call. Required body fields are `name`
-and `projectID`; the admin password is generated and returned if omitted.
+Works with the plugin's `singlestore` server (OAuth, no API key). Steps:
+
+1. `list_organizations` -> `organization_id`; `list_regions` -> `provider` and `provider_region`.
+2. Call `create_cluster` with `type`:
+   - **Starter**: free Shared edition. Needs `name`, `database_name`, and a region. An
+     organization has at most one Starter; if one exists it is returned instead.
+   - **Standard** / **Enterprise**: needs `name`, `size`, and either `cluster_group_id` (existing
+     group) or `group_name` plus a region (new group). These spend credits or money; the user
+     approves the price in a form before anything is created.
+3. A new cluster group starts with a random admin password and **accepts no IP addresses**. Add
+   firewall ranges and reset or retrieve the admin password in the Cloud Portal (or via the
+   Management API) before connecting.
+4. Track progress with `get_onboarding_status` / `get_cluster`, and get connection details with
+   `get_connection_info` (returns a connection string with a `<password>` placeholder).
+
+### Option B: Management API (curl)
+
+`POST /v2/clusters` creates the group and cluster in one call. Required body fields are `name`
+and `projectID`, but always send `provider`, `region`, `sizeConfig`, and `firewallRanges`
+explicitly (the API rejects a null `firewallRanges`; use `[]` to deny all inbound).
 
 ```bash
 curl -s -X POST https://api.singlestore.com/v2/clusters \
@@ -129,89 +175,130 @@ curl -s -X POST https://api.singlestore.com/v2/clusters \
   }'
 ```
 
-Response: `clusterID`, `groupID`, and `adminPassword` (only if generated). **The password is shown
-once** - tell the user to save it to a secrets manager, never echo it into chat or commit it.
+Response: `clusterID`, `groupID`, and `adminPassword`. The admin password is **always generated
+by the API** (a password supplied in the request is ignored) and **shown once** - tell the user to
+save it to a secrets manager, never echo it into chat or commit it.
 
-Poll until ready (`state`: `PENDING` -> `ACTIVE`; also `SUSPENDED`, `FAILED`, `TERMINATED`):
+Poll until ready (`state`: `PENDING` -> `ACTIVE`; also `SUSPENDED`, `FAILED`, `TERMINATED`,
+`UNKNOWN`):
 
 ```bash
 curl -s "https://api.singlestore.com/v2/clusters/<cluster-id>" \
   -H "Authorization: Bearer $S2_API_KEY" | jq '{state, endpoint}'
 ```
 
+`ACTIVE` with an endpoint does not guarantee connections work yet: the firewall is applied
+asynchronously. If the first connection is refused, wait a minute and retry.
+
 Verify field names against the live
 [Management API reference](https://docs.singlestore.com/cloud/reference/management-api/reference.md)
 before running; the schema evolves.
 
-### Option B: Terraform (best for repeatable prod)
+### Option C: Terraform (best for repeatable prod)
 
-Provider `singlestore-labs/singlestoredb` (set `SINGLESTOREDB_API_KEY` in the environment).
+Provider `singlestore-labs/singlestoredb` (set `SINGLESTOREDB_API_KEY` in the environment). Use
+the **`singlestoredb_cluster`** resource. `singlestoredb_workspace_group` and
+`singlestoredb_workspace` are deprecated (removal planned for provider v1.0.0, on or after
+2027-08-20), as is `region_id`.
 
 ```hcl
-resource "singlestoredb_workspace_group" "prod" {
+terraform {
+  required_providers {
+    singlestoredb = { source = "singlestore-labs/singlestoredb" }
+  }
+}
+
+provider "singlestoredb" {}
+
+resource "singlestoredb_cluster" "prod" {
   name            = "my-app-prod"
-  region_id       = "<explicit-region-id>"   # prefer explicit IDs in prod
-  firewall_ranges = ["203.0.113.10/32"]      # never 0.0.0.0/0 in prod
+  project_name    = "<project-name>"
+  cloud_provider  = "AWS"
+  region_name     = "us-west-2"
+  size            = "S-1"
+  firewall_ranges = ["203.0.113.10/32"]   # never 0.0.0.0/0 in prod
 }
 
-resource "singlestoredb_workspace" "prod" {
-  name               = "my-app-prod-ws"
-  workspace_group_id = singlestoredb_workspace_group.prod.id
-  size               = "S-1"
-  suspended          = false
-}
-
-output "endpoint"       { value = singlestoredb_workspace.prod.endpoint }
+output "endpoint" { value = singlestoredb_cluster.prod.endpoint }
 output "admin_password" {
-  value     = singlestoredb_workspace_group.prod.admin_password
+  value     = singlestoredb_cluster.prod.admin_password
   sensitive = true
 }
 ```
 
-Docs: <https://docs.singlestore.com/cloud/user-and-cluster-administration/manage-singlestore-helios-using-terraform/>
+Notes: the admin password is generated by the API and stored in Terraform state, so protect the
+state file (encrypted remote backend). Existing deployments managed with the deprecated resources
+can be migrated without recreating them; see the provider's migration guide.
 
-### Option C: Python SDK / Fusion SQL
+Docs: <https://docs.singlestore.com/cloud/user-and-cluster-administration/manage-singlestore-helios-using-terraform/>
+and the [`singlestoredb_cluster` resource](https://registry.terraform.io/providers/singlestore-labs/singlestoredb/latest/docs/resources/cluster).
+
+### Option D: Python SDK / Fusion SQL
 
 ```bash
-pip install singlestoredb
+pip install --upgrade singlestoredb
 export SINGLESTOREDB_MANAGEMENT_TOKEN='<paste-locally>'
 ```
 
 ```python
 import singlestoredb as s2
-manager = s2.manage_workspaces()
-group = manager.create_workspace_group(
-    name="my-app-prod", region="<region-id>", firewall_ranges=["203.0.113.10/32"])
-ws = group.create_workspace(name="my-app-prod-ws", size="S-1", wait_on_active=True)
+manager = s2.manage_clusters()   # manage_workspaces() is deprecated
+cluster = manager.create_cluster(
+    name="my-app-prod", provider="AWS", region="us-west-2", size="S-1",
+    firewall_ranges=["203.0.113.10/32"], project="<project-id-or-name>",
+    wait_on_active=True)
+# cluster.admin_password holds the generated password (shown only here) - store it securely.
 ```
 
-Fusion SQL equivalents: `SHOW REGIONS`, `CREATE WORKSPACE GROUP 'g' IN REGION '...' WITH FIREWALL RANGES '...'`,
-`CREATE WORKSPACE 'w' IN GROUP 'g' WITH SIZE 'S-1' WAIT ON ACTIVE`.
+Fusion SQL (run from a SQL client or Notebook): `SHOW REGIONS`, then
 
-### Option D: Cloud Portal
+```sql
+CREATE CLUSTER 'my-app-prod' IN REGION 'us-west-2' USING PROVIDER 'AWS'
+  IN PROJECT '<project-name>' WITH SIZE 'S-1'
+  WITH FIREWALL RANGES '203.0.113.10/32' WAIT ON ACTIVE;
+```
+
+**Do not use** `CREATE WORKSPACE GROUP`, `CREATE WORKSPACE`, `manage_workspaces()`, or
+`create_workspace_group`. They are deprecated in favor of `CREATE CLUSTER` / `manage_clusters()`.
+
+### Option E: Cloud Portal
 
 **Clusters -> Create cluster**: pick project, cloud/region, size, firewall, then save the
 generated admin password.
 
-## Step 4: Create the application user and TLS
+## Step 4: Connect, set up TLS, and create the application user
 
-Do this once, **connected as `admin`** (see Step 6 for connection details).
+Do this once, **connected as `admin`**.
 
-- Download `singlestore_bundle.pem` from **Clusters -> Connect -> CLI Client -> TLS/SSL
-  Certificate** (works for all your clusters; re-download if verification fails).
-- **Do not run the app as `admin`.** Create a least-privilege service user (new users have no
-  privileges). Use roles/groups for production - see
-  [RBAC at database level](https://docs.singlestore.com/cloud/security/administration/role-based-access-control-rbac-at-database-level/):
+**Endpoint:** **Clusters -> Connect -> CLI Client -> SingleStore Endpoints** (looks like
+`svc-<id>-dml.<region>.svc.singlestore.com`), or MCP `get_cluster` / `get_connection_info`.
+
+**TLS certificate:** download `singlestore_bundle.pem` from the Cloud Portal's TLS/SSL certificate
+option under **Clusters -> Connect -> CLI Client** (works for all your clusters; re-download if
+verification fails).
+
+```bash
+singlestore -h <endpoint> -P 3306 -u admin -p \
+  --ssl-ca=./singlestore_bundle.pem --ssl-mode=VERIFY_CA \
+  --default-auth=mysql_native_password -e "SHOW DATABASES; SELECT 1"
+```
+
+(Older `mysql` clients may need `--ssl-mode=REQUIRED` in addition to `--ssl-ca`.)
+
+**Do not run the app as `admin`.** Create a least-privilege service user. New users have no
+privileges, and `GRANT` cannot create users. Use roles/groups for production - see
+[RBAC at database level](https://docs.singlestore.com/cloud/security/administration/role-based-access-control-rbac-at-database-level/):
 
 ```sql
--- Simple form
+-- Simple form (the user types the password locally; do not share it in chat)
 CREATE USER 'app_user'@'%' IDENTIFIED BY '<strong-password>';
 GRANT SELECT, INSERT, UPDATE, DELETE ON myapp.* TO 'app_user'@'%';
 ALTER USER 'app_user'@'%' REQUIRE SSL;   -- reject plaintext connections
 ```
 
-- Keep DDL (schema owner) and DML (service account) users separate. `GRANT` cannot create users.
+- Keep DDL (schema owner) and DML (service account) users separate.
 - Prefer one DB user per person for humans; `admin` is not always available to all org members.
+- `GRANT ALL` is not supported on Helios; grant specific privileges.
 
 ## Step 5: Migrate schema and data
 
@@ -220,9 +307,10 @@ ALTER USER 'app_user'@'%' REQUIRE SSL;   -- reject plaintext connections
 1. Export DDL from local with `SHOW CREATE TABLE` / `SHOW DATABASES` (terminal client; chat SQL
    is not supported against the Docker container - see `/singlestore:local`).
 2. Review each table: explicit **SHARD KEY**, **SORT KEY** for columnstore, correct
-   **ROWSTORE/COLUMNSTORE** (`singlestore-knowledge`).
+   **ROWSTORE/COLUMNSTORE** (`singlestore-knowledge`). A shard key must be a subset of the
+   primary key. On a **Shared** cluster, rowstore and reference tables are not available.
 3. Apply to Helios in dependency order (reference tables and base tables before views,
-   procedures, pipelines). Use `mysql`/`singlestore` client with TLS:
+   procedures, pipelines). Use the `singlestore`/`mysql` client with TLS (connect details in Step 4):
 
 ```bash
 singlestore -h <endpoint> -P 3306 -u admin -p \
@@ -236,19 +324,22 @@ singlestore -h <endpoint> -P 3306 -u admin -p \
 ### From MySQL
 
 - **Recommended: SingleStore Flow** (no-code schema conversion, parallel large-table load, and
-  ongoing CDC). Sources include MySQL, PostgreSQL, SQL Server, Oracle, Snowflake. Docs:
-  <https://docs.singlestore.com/cloud/load-data/load-data-with-singlestore-flow/>
+  ongoing CDC). Sources include MySQL, PostgreSQL, SQL Server, Oracle, Snowflake. Flow runs
+  self-managed or as Flow on Helios. With the hosted MCP server, **`chat_with_flow_agent`** can
+  create and monitor Flow instances (passwords are collected via MCP elicitation, not in chat).
+  Docs: <https://docs.singlestore.com/cloud/load-data/load-data-with-singlestore-flow/>
 - Legacy CDC-in pipelines are **deprecated** - do not start new ones.
 - Fallback: `mysqldump`, then fix before loading:
-  - Collation errors (`utf8mb4_0900_ai_ci`) -> use `utf8_general_ci` / supported collation.
-  - Every table needs a **primary key** or explicit **SHARD KEY** (or be a reference table).
-  - Remove unsupported MySQL features (see *Unsupported MySQL Features* docs).
+  - Collation errors (`utf8mb4_0900_ai_ci` / `utf8mb4_unicode_520_ci`) -> change the table
+    options to `DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci`, as the docs do.
+  - Tables with a primary key are sharded on it by default. Tables with neither a primary key
+    nor a `SHARD KEY` become keylessly sharded (random distribution), which hurts joins and
+    point lookups. Add an explicit `SHARD KEY` (a subset of the primary key) or make small
+    lookup tables reference tables.
+  - Remove unsupported MySQL features (see *Unsupported MySQL Features* in the docs).
   - Expect slower first load: each new table schema is code-generated once.
 
 ## Step 6: Verify the deployment
-
-Connection endpoint: **Clusters -> Connect -> CLI Client -> SingleStore Endpoints** (looks like
-`svc-<id>-dml.<region>.svc.singlestore.com`).
 
 ```bash
 singlestore -h <endpoint> -P 3306 -u admin -p \
@@ -262,8 +353,10 @@ SHOW TABLES;
 SHOW CREATE TABLE <table>;   -- confirm SHARD KEY / SORT KEY / table type
 ```
 
-With MCP: `get_cluster` for state/endpoint; hosted MCP has no `run_sql`, so use
-`chat_with_query_tuning_agent` for read-only schema checks, or the stdio MCP `run_sql`.
+With MCP: `get_cluster` for state/endpoint. The hosted MCP has no `run_sql`; use
+`chat_with_query_tuning_agent` for read-only schema checks (it requires the Aura / Query Tuning
+app to be enabled and authorized for the user's org; if it returns an authorization error, fall
+back to the terminal client or the stdio MCP `run_sql`).
 
 Run a representative query and `EXPLAIN` it; use `singlestore-knowledge` for tuning.
 
@@ -303,12 +396,22 @@ const pool = mysql.createPool({
 Go (`go-sql-driver/mysql`):
 
 ```go
+pem, err := os.ReadFile("singlestore_bundle.pem")
+if err != nil { log.Fatal(err) }
+rootCAs := x509.NewCertPool()
+if !rootCAs.AppendCertsFromPEM(pem) { log.Fatal("invalid CA bundle") }
+// Register before sql.Open.
+if err := mysql.RegisterTLSConfig("singlestore", &tls.Config{RootCAs: rootCAs}); err != nil {
+    log.Fatal(err)
+}
 dsn := fmt.Sprintf("%s:%s@tcp(%s:3306)/myapp?tls=singlestore",
     os.Getenv("S2_USER"), os.Getenv("S2_PASSWORD"), os.Getenv("S2_HOST"))
-// register: mysql.RegisterTLSConfig("singlestore", &tls.Config{RootCAs: pool})
+db, err := sql.Open("mysql", dsn)
 ```
 
-Java: the **SingleStore JDBC driver** (`jdbc:singlestore://<host>:3306/myapp`). Other native
+Java: the **SingleStore JDBC driver** (`jdbc:singlestore://<host>:3306/myapp`). Enable TLS with
+the driver's SSL options and point it at `singlestore_bundle.pem` (for example `sslMode=verify-ca`
+with `serverSslCert`; confirm option names in the driver docs for your version). Other native
 drivers: ODBC. Any MySQL-compatible driver also works.
 
 ## After go-live
@@ -317,8 +420,11 @@ drivers: ODBC. Any MySQL-compatible driver also works.
 - Set auto-suspend only for non-prod; keep prod always-on or scheduled deliberately.
 - Enable **SmartDR** for cross-region disaster recovery, and review backup retention.
 - Rotate the API key before expiry; revoke unused keys.
-- To tear down, `DELETE /v2/clusters/<id>` or `DROP WORKSPACE` **terminates the cluster and
-  detaches databases** - require explicit user confirmation.
+- **Teardown is destructive.** `DELETE /v2/clusters/<id>`, `DROP CLUSTER` (Fusion), or
+  `terraform destroy` terminates the cluster. If it is the **last cluster in its cluster group**,
+  the group is terminated too, and databases are retained only while the group exists - treat it
+  as data loss. Also beware `expiresAt` on clusters (terminated at expiry, data lost). Require
+  explicit user confirmation and a backup first.
 
 ## References
 
@@ -326,5 +432,6 @@ drivers: ODBC. Any MySQL-compatible driver also works.
 - Connect to SingleStore: <https://docs.singlestore.com/cloud/connect-to-singlestore/>
 - Endpoints and TLS: <https://docs.singlestore.com/cloud/connect-to-singlestore/singlestore-helios-endpoints/>
 - Migrating from MySQL: <https://docs.singlestore.com/cloud/developer-resources/transition-from-mysql-to-singlestore-helios/>
+- Shared edition limits: <https://docs.singlestore.com/cloud/getting-started-with-singlestore-helios/about-singlestore-helios/singlestore-helios-editions/shared-edition/>
 - Pricing: <https://www.singlestore.com/cloud-pricing/>
 - Knowledge search via MCP: **`search_knowledge_base`**

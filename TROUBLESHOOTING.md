@@ -6,13 +6,15 @@
 - Run `npm ci && npm run build && npm run validate` after clone or companion/skill changes.
 - Plugin MCP guardrails need `companion/dist/mcp-hook.js` (from `npm run build`).
 - Skills live under `skills/` (e.g. `singlestore-knowledge`); they are picked up with the plugin root—no extra manifest entry.
-- For MCP auth without marketplace **Configure**, use [`.cursor/mcp.json.example`](.cursor/mcp.json.example) → `.cursor/mcp.json` (gitignored).
+- For MCP config without the plugin, use [`.cursor/mcp.json.example`](.cursor/mcp.json.example) → `.cursor/mcp.json` (gitignored). It uses the same OAuth block as the plugin.
 
-## Hosted MCP returns 401 or “unauthorized”
+## Hosted MCP asks you to sign in, or returns 401 / “unauthorized”
 
-- Confirm **SINGLESTORE_MCP_API_KEY** in **Plugins → Configure** (Management API key from the SingleStore portal).
-- Rotate the key if expired; avoid pasting keys into project files or git.
+- The `singlestore` server uses OAuth (`CLIENT_ID` + scopes in `mcp.json`). Complete the browser sign-in when Cursor prompts you.
+- Re-authenticate the `singlestore` server from Cursor's MCP settings if sign-in is stuck or the token has expired.
+- Make sure the signed-in SingleStore account has access to the project and clusters you're querying.
 - Ensure the MCP URL is exactly `https://mcp.singlestore.com/mcp`.
+- Do not paste tokens or keys into project files or chat.
 
 ## Hosted MCP unreachable (timeout, DNS, corporate proxy)
 

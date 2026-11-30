@@ -2,8 +2,9 @@
   "mcpServers": {
     "singlestore": {
       "url": "https://mcp.singlestore.com/mcp",
-      "headers": {
-        "Authorization": "Bearer YOUR_MANAGEMENT_API_KEY"
+      "auth": {
+        "CLIENT_ID": "b7dbf19e-d140-4334-bae4-e8cd03614485",
+        "scopes": ["openid", "profile", "email", "offline_access"]
       }
     }
   }

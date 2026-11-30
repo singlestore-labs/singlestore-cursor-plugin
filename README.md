@@ -1,22 +1,24 @@
 # SingleStore plugin for Cursor
 
-Official Cursor plugin for [SingleStore](https://www.singlestore.com/): hosted MCP, schema exploration, guardrailed SQL, and a local Docker helper.
+Cursor plugin for [SingleStore](https://www.singlestore.com/): hosted MCP, schema exploration, guardrailed SQL, and a local Docker helper.
 
 **Current scope:** setup, explore, query, write guardrails, SingleStore knowledge skill, local SingleStore Free via Docker.
+
+> **Attention:** The code in this repository is intended for experimental use only and is not fully tested, documented, or supported by SingleStore. Visit the [SingleStore Forums](https://www.singlestore.com/forum/) to ask questions about this repository.
 
 ## Install
 
 1. Install from the Cursor marketplace, or load locally—see [Local plugin load](#local-plugin-load-no-marketplace) (`~/.cursor/plugins/local/singlestore`).
-2. Open **Plugins → Configure** and set:
-   - **SINGLESTORE_MCP_API_KEY** — SingleStore Management API key (required for hosted MCP).
+2. Open **Plugins → Configure** (when shown) and set:
    - **SINGLESTORE_ALLOW_WRITES** — optional; set to `true` to allow DML/DDL through guardrails (default read-only).
-3. Reload MCP if prompted. The plugin registers server **`singlestore`** at `https://mcp.singlestore.com/mcp`.
+   - **SINGLESTORE_MCP_API_KEY** — optional; not needed for MCP. Only for direct Management API calls (for example, the cloud-deploy skill).
+3. Reload MCP if prompted. The plugin registers server **`singlestore`** at `https://mcp.singlestore.com/mcp` and signs in with OAuth. Complete the browser sign-in when Cursor prompts you.
 
 ## Commands
 
 | Command | Description |
 | --- | --- |
-| `singlestore-setup` | Verify API key, MCP health, and capability matrix (`/singlestore:setup`) |
+| `singlestore-setup` | Verify OAuth sign-in, MCP health, and capability matrix (`/singlestore:setup`) |
 | `singlestore-explore` | Summarize schema, shard keys, indexes (`/singlestore:explore`) |
 | `singlestore-query` | Natural language → read-only SQL (`/singlestore:query`) |
 | `singlestore-local` | Start SingleStore Free in Docker (`/singlestore:local`) |
@@ -26,6 +28,7 @@ Official Cursor plugin for [SingleStore](https://www.singlestore.com/): hosted M
 | Skill | Description |
 | --- | --- |
 | `singlestore-knowledge` | SingleStore fundamentals + tuning ([`reference.md`](skills/singlestore-knowledge/reference.md)). Use for architecture, keys, table types, compatibility, and performance. |
+| `singlestore-cloud-deploy` | Deploy to SingleStore Helios: cluster creation (MCP `create_cluster`/API/Terraform/SDK), API key, app user + TLS, MySQL/local migration, app config ([`SKILL.md`](skills/singlestore-cloud-deploy/SKILL.md)). |
 
 Entry point: [`skills/singlestore-knowledge/SKILL.md`](skills/singlestore-knowledge/SKILL.md). Cursor discovers skills under the plugin `skills/` directory.
 
@@ -38,7 +41,7 @@ Entry point: [`skills/singlestore-knowledge/SKILL.md`](skills/singlestore-knowle
 
 Commands **singlestore-setup**, **singlestore-explore**, and **singlestore-query** branch on which tools the connected server exposes.
 
-The hosted MCP server is built around Helios clusters and needs a Helios account and API key. It cannot reach a local Docker SingleStore instance. For that container, query from a terminal client (see [TROUBLESHOOTING.md](TROUBLESHOOTING.md)). If you ask the agent to run SQL against it in the terminal, that SQL bypasses the plugin's MCP guardrails, and SingleStore is not responsible for that path.
+The hosted MCP server is built around Helios clusters and needs a SingleStore account. It signs in with OAuth. It cannot reach a local Docker SingleStore instance. For that container, query from a terminal client (see [TROUBLESHOOTING.md](TROUBLESHOOTING.md)). If you ask the agent to run SQL against it in the terminal, that SQL bypasses the plugin's MCP guardrails, and SingleStore is not responsible for that path.
 
 ## Guardrails
 
@@ -89,15 +92,15 @@ Copy or sync this repository into Cursor’s **local plugins** directory so the 
 
 After plugin changes in your dev clone, run the **rsync** (or pull + build) step again to refresh `~/.cursor/plugins/local/singlestore`.
 
-### MCP API key (local load)
+### MCP authentication (local load)
 
-Marketplace **Configure** may not appear until the plugin is published.
+The hosted server uses OAuth, so no API key is needed for MCP. Marketplace **Configure** may not appear until the plugin is published.
 
-| Where | Management API key |
+| Where | MCP config |
 | --- | --- |
-| **Plugins → Configure** (when shown) | Set **SINGLESTORE_MCP_API_KEY** on the local SingleStore plugin. |
+| **Plugin install** | Plugin [`mcp.json`](mcp.json) already uses OAuth (`CLIENT_ID` + scopes). Reload, then sign in when prompted. |
 | **This repo only** (hosted MCP while editing the plugin) | Copy [`.cursor/mcp.json.example`](.cursor/mcp.json.example) → **`.cursor/mcp.json`** (gitignored), then reload MCP. |
-| **Any workspace** | User/workspace MCP settings with the same hosted URL and Bearer token as plugin [`mcp.json`](mcp.json). |
+| **Any workspace** | User/workspace MCP settings with the same URL and `auth` block as plugin [`mcp.json`](mcp.json). |
 
 Optional: set `SINGLESTORE_ALLOW_WRITES` in plugin **Configure** when available; for hook testing you can export `SINGLESTORE_ALLOW_WRITES=true` in the environment before launching Cursor.
 
