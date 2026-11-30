@@ -18,7 +18,7 @@ description: Start SingleStore Free in Docker for local development (/singlestor
    - **From plugin root:** `bash scripts/start-singlestore-free.sh`
    - Use **`--stop`** / **`--rm`** on the same path when tearing down.
 4. Read the script output for **host**, **port**, and credentials. It also writes **`~/.singlestore-free-dev.env`** on this machine (do not commit; default gitignore in the plugin repo only applies when developing the plugin itself).
-5. **Helios hosted MCP** (`https://mcp.singlestore.com/mcp` + API key) remains the primary path for **cloud** clusters (management + agents; see **singlestore-setup**).
+5. **Helios hosted MCP** (`https://mcp.singlestore.com/mcp`, OAuth sign-in) remains the primary path for **cloud** clusters (management + agents; see **singlestore-setup**).
 6. **SQL against the local container:** chat-driven SQL is **not supported yet**. The MCP server's `run_sql` only accepts Helios workspace IDs and can't connect to a local host and port, so the stdio fallback (`uvx singlestore-mcp-server start`) can't query this container. Until the MCP server's database-credential mode is available, query the container from a terminal client (step 9).
 7. After the container is healthy, run **singlestore-setup** to confirm which MCP profile is active before exploring schema (hosted Helios is separate from this Docker DB).
 8. For local DB concepts or performance questions, use **`singlestore-knowledge`** after schema context from explore/query.

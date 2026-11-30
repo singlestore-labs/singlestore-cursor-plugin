@@ -5,7 +5,7 @@ description: Summarize database schema with shard keys, sort keys, and indexes (
 
 # /singlestore:explore — Schema summary
 
-1. If connection status is unknown, run **singlestore-setup** first (API key, **`ping`**, profile detection).
+1. If connection status is unknown, run **singlestore-setup** first (OAuth sign-in, **`ping`**, profile detection).
 2. Ask which **cluster** and **database** to explore if not specified. Use **`list_clusters`** / **`get_cluster`** for Helios cluster metadata (name, state, region, endpoint). **`resume_cluster`** first if the cluster is **SUSPENDED**.
 3. Choose a **schema introspection path** based on available MCP tools:
 

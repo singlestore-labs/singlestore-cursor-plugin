@@ -24,18 +24,17 @@
   "variables": {
     "type": "object",
     "properties": {
-      "SINGLESTORE_MCP_API_KEY": {
-        "type": "string",
-        "title": "SingleStore Management API key",
-        "description": "API key for https://mcp.singlestore.com/mcp (sent as Bearer token)."
-      },
       "SINGLESTORE_ALLOW_WRITES": {
         "type": "string",
         "title": "Allow write SQL",
         "description": "Set to true to allow DML/DDL via MCP after guardrail checks. Default is read-only.",
         "enum": ["true", "false"]
+      },
+      "SINGLESTORE_MCP_API_KEY": {
+        "type": "string",
+        "title": "SingleStore Management API key (optional)",
+        "description": "Optional. The hosted MCP server signs in with OAuth, so this is not needed for MCP. Only used for direct Management API calls, such as the singlestore-cloud-deploy skill."
       }
-    },
-    "required": ["SINGLESTORE_MCP_API_KEY"]
+    }
   }
 }
