@@ -35,7 +35,7 @@ the workspace names.
 - Creating, resizing, suspending, or deleting clusters, and running DDL/DML, are **write
   operations**. Show the exact command, tool call, or request body and get **explicit user
   confirmation** first.
-- `SINGLESTORE_ALLOW_WRITES` and the plugin hook only inspect **SQL** sent to MCP `run_sql`
+- `SINGLESTORE_ALLOW_WRITES` and the plugin hook only inspect **SQL** sent to local stdio MCP `run_sql`. Hosted Helios SQL is read-only by design (query tuning agent), so the flag is not needed there
   (local stdio MCP). They do **not** gate cluster tools (`create_cluster`, `suspend_cluster`,
   `resume_cluster`), `chat_with_*` agents, `curl`/Terraform/SDK calls, or terminal SQL clients.
   Confirmation in chat is the control for those.
@@ -100,8 +100,10 @@ Tell the user to store it outside chat. Each tool reads a different variable:
 export S2_API_KEY='<paste-locally>'   # or load from a secrets manager
 ```
 
-The plugin's optional `SINGLESTORE_MCP_API_KEY` setting is not guaranteed to be exported to
-the agent's shell; do not assume it is. Set the variables above in the user's own shell.
+**Paste the key locally, never into chat.** Run the export line above yourself in your own
+terminal (or load it from a secrets manager) and replace the placeholder there. Do not store the
+key in Cursor plugin settings or in any file in the repo. The agent should use `$S2_API_KEY` (or
+the matching variable) in commands but never ask you to type the key into the conversation.
 
 Recommended hardening: **Configuration -> API Keys -> Security -> Only allow access from
 specified IP addresses** (default is "allow from anywhere"). Keys are per organization and can

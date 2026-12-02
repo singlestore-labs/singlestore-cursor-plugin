@@ -9,10 +9,8 @@ Cursor plugin for [SingleStore](https://www.singlestore.com/): hosted MCP, schem
 ## Install
 
 1. Install from the Cursor marketplace, or load locally—see [Local plugin load](#local-plugin-load-no-marketplace) (`~/.cursor/plugins/local/singlestore`).
-2. Open **Plugins → Configure** (when shown) and set:
-   - **SINGLESTORE_ALLOW_WRITES** — optional; set to `true` to allow DML/DDL through guardrails (default read-only).
-   - **SINGLESTORE_MCP_API_KEY** — optional; not needed for MCP. Only for direct Management API calls (for example, the cloud-deploy skill).
-3. Reload MCP if prompted. The plugin registers server **`singlestore`** at `https://mcp.singlestore.com/mcp` and signs in with OAuth. Complete the browser sign-in when Cursor prompts you.
+2. Reload MCP if prompted. The plugin registers server **`singlestore`** at `https://mcp.singlestore.com/mcp` and signs in with OAuth. Complete the browser sign-in when Cursor prompts you.
+3. **(Optional)** Open **Plugins → Configure** (when shown) and set **SINGLESTORE_ALLOW_WRITES** to `true` to allow DML/DDL through the local stdio `run_sql` guardrails. The default is read-only. Not needed for hosted Helios.
 
 ## Commands
 
@@ -45,7 +43,8 @@ The hosted MCP server is built around Helios clusters and needs a SingleStore ac
 
 ## Guardrails
 
-- Read-only SQL by default; writes require `SINGLESTORE_ALLOW_WRITES=true`.
+- Local stdio MCP: read-only SQL by default; writes via `run_sql` require `SINGLESTORE_ALLOW_WRITES=true`.
+- Hosted Helios: SQL runs through the read-only query tuning agent, so the flag does not apply. Its cluster and Flow tools (`create_cluster`, `suspend_cluster`, `resume_cluster`, `chat_with_flow_agent`) can change state and should be confirmed in chat first.
 - Destructive statements (`DROP`, `TRUNCATE`, `ALTER ... DROP`, unbounded `DELETE`/`UPDATE`) are denied in read-only mode; with writes enabled they still require user confirmation via the MCP hook (`ask`).
 - Hook enforcement applies only to SQL the plugin can see in the tool input, which means MCP `run_sql` (local stdio MCP).
 - On **hosted Helios**, `chat_with_query_tuning_agent` receives a natural-language request and the SingleStore agent writes and runs the SQL server-side. The plugin hook cannot inspect that SQL, so `SINGLESTORE_ALLOW_WRITES` and the destructive-statement rules above do **not** apply to it. Read-only behavior there depends on the hosted service, which this plugin does not verify. Use local stdio MCP if you need the plugin's SQL guardrails enforced on every statement.

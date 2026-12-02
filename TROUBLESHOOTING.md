@@ -29,7 +29,7 @@
 
 ## Writes blocked
 
-- Default is read-only. Set **SINGLESTORE_ALLOW_WRITES** to `true` in plugin configuration.
+- Default is read-only. On local stdio MCP, set **SINGLESTORE_ALLOW_WRITES** to `true` in plugin configuration to allow `run_sql` writes. The flag does not apply to hosted Helios.
 - Destructive SQL still prompts for approval via the guardrail hook.
 
 ## Hook / guardrail errors
