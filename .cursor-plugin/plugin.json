@@ -27,13 +27,8 @@
       "SINGLESTORE_ALLOW_WRITES": {
         "type": "string",
         "title": "Allow write SQL",
-        "description": "Set to true to allow DML/DDL via MCP after guardrail checks. Default is read-only.",
+        "description": "Local stdio MCP only: set to true to allow DML/DDL via run_sql after guardrail checks. Not used by hosted Helios, whose SQL agent is read-only by design. Default is read-only.",
         "enum": ["true", "false"]
-      },
-      "SINGLESTORE_MCP_API_KEY": {
-        "type": "string",
-        "title": "SingleStore Management API key (optional)",
-        "description": "Optional. The hosted MCP server signs in with OAuth, so this is not needed for MCP. Only used for direct Management API calls, such as the singlestore-cloud-deploy skill."
       }
     }
   }

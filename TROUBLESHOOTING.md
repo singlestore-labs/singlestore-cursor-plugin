@@ -6,7 +6,6 @@
 - Run `npm ci && npm run build && npm run validate` after clone or companion/skill changes.
 - Plugin MCP guardrails need `companion/dist/mcp-hook.js` (from `npm run build`).
 - Skills live under `skills/` (e.g. `singlestore-knowledge`); they are picked up with the plugin root—no extra manifest entry.
-- For MCP config without the plugin, use [`.cursor/mcp.json.example`](.cursor/mcp.json.example) → `.cursor/mcp.json` (gitignored). It uses the same OAuth block as the plugin.
 
 ## Hosted MCP asks you to sign in, or returns 401 / “unauthorized”
 
@@ -29,7 +28,7 @@
 
 ## Writes blocked
 
-- Default is read-only. Set **SINGLESTORE_ALLOW_WRITES** to `true` in plugin configuration.
+- Default is read-only. On local stdio MCP, set **SINGLESTORE_ALLOW_WRITES** to `true` in plugin configuration to allow `run_sql` writes. The flag does not apply to hosted Helios.
 - Destructive SQL still prompts for approval via the guardrail hook.
 
 ## Hook / guardrail errors
