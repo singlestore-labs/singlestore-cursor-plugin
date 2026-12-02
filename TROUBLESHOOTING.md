@@ -6,7 +6,6 @@
 - Run `npm ci && npm run build && npm run validate` after clone or companion/skill changes.
 - Plugin MCP guardrails need `companion/dist/mcp-hook.js` (from `npm run build`).
 - Skills live under `skills/` (e.g. `singlestore-knowledge`); they are picked up with the plugin root—no extra manifest entry.
-- For MCP config without the plugin, use [`.cursor/mcp.json.example`](.cursor/mcp.json.example) → `.cursor/mcp.json` (gitignored). It uses the same OAuth block as the plugin.
 
 ## Hosted MCP asks you to sign in, or returns 401 / “unauthorized”
 

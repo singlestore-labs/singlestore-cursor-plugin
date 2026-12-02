@@ -98,7 +98,6 @@ The hosted server uses OAuth, so no API key is needed for MCP. Marketplace **Con
 | Where | MCP config |
 | --- | --- |
 | **Plugin install** | Plugin [`mcp.json`](mcp.json) already uses OAuth (`CLIENT_ID` + scopes). Reload, then sign in when prompted. |
-| **This repo only** (hosted MCP while editing the plugin) | Copy [`.cursor/mcp.json.example`](.cursor/mcp.json.example) → **`.cursor/mcp.json`** (gitignored), then reload MCP. |
 | **Any workspace** | User/workspace MCP settings with the same URL and `auth` block as plugin [`mcp.json`](mcp.json). |
 
 Optional: set `SINGLESTORE_ALLOW_WRITES` in plugin **Configure** when available; for hook testing you can export `SINGLESTORE_ALLOW_WRITES=true` in the environment before launching Cursor.
