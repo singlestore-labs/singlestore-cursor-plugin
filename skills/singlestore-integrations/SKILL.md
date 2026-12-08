@@ -2,6 +2,10 @@
 name: singlestore-integrations
 description: >-
   Use when the user wants to connect an app, driver, ORM, framework, or tool to SingleStore, or asks how a specific connector works.
+license: MIT
+metadata:
+  author: SingleStore
+  version: "0.1.0"
 ---
 
 # SingleStore integrations
@@ -14,7 +18,11 @@ The sources are not ranked. Treat all of them as equal, and read more than one w
 
 If the sources disagree, report both and cite both. Do not pick one silently.
 
-If no source matches the question, say so and search the web for the integration's official documentation. Do not guess. If there is no SingleStore driver or connector, a standard MySQL client usually works. Prefer a SingleStore connector when one exists, and read the `singlestore-knowledge` skill for the compatibility gaps.
+If no listed source matches the question, say so. Try the SingleStore MCP `search_knowledge_base` tool, and search the web for the integration's official documentation only if that doesn't answer it.
+
+If there is no SingleStore driver or connector, a standard MySQL client usually works. Prefer a SingleStore connector when one exists, and read the `singlestore-knowledge` skill for the compatibility gaps.
+
+If you can't get a source - the fetch fails, no web tool is available, or the MCP tool is unavailable or blocked - say so, give the user the URL, and don't present an unverified answer as sourced. Do not guess.
 
 Skip build and release instructions in READMEs unless the user asks about development.
 
@@ -24,7 +32,8 @@ Skip build and release instructions in READMEs unless the user asks about develo
 - **Java/JDBC driver: README.** `https://raw.githubusercontent.com/memsql/S2-JDBC-Connector/master/README.md`. SOCKS proxy settings and reading and writing VECTOR and BSON values with extended types.
 - **R2DBC connector: README.** `https://raw.githubusercontent.com/singlestore-labs/singlestore-connector-r2dbc/master/README.md`. R2DBC connections, connection options, and failover behavior.
 - **ODBC driver: website.** `https://docs.singlestore.com/cloud/developer-resources/connect-with-application-development-tools/connect-with-odbc/the-singlestore-odbc-driver/`. Installing the ODBC driver on Windows, macOS, or Linux, DSN settings, and JWT or browser SSO sign-in.
-- **.NET connector: docs folder.** `https://github.com/memsql/SingleStoreNETConnector/tree/master/docs`. SingleStoreConnector connection strings, SSL, NuGet installation, logging frameworks, and the version history.
+- **.NET connector: website.** `https://docs.singlestore.com/cloud/developer-resources/connect-with-application-development-tools/connect-with-net-and-net-core/`. Setting up SingleStoreConnector in .NET / .NET Core and running basic CRUD operations.
+- **.NET connector: connection options.** `https://raw.githubusercontent.com/memsql/SingleStoreNETConnector/master/docs/content/connection-options.md`. SingleStoreConnector connection string options, pooling, SSL/TLS, and timeouts.
 - **Python SDK: README.** `https://raw.githubusercontent.com/singlestore-labs/singlestoredb-python/main/README.md`. Installing the Python SDK with its optional extras and its main features, such as authentication options and the vector store.
 - **Python SDK: getting started.** `https://singlestoredb-python.labs.singlestore.com/getting-started.html`. Connecting with DB-API parameters or a URL, query parameter substitution, and fetching results.
 - **Python SDK: API reference.** `https://singlestoredb-python.labs.singlestore.com/api.html`. Exact signatures of Python SDK functions and classes, such as `connect()` and the management API.
@@ -48,7 +57,6 @@ Skip build and release instructions in READMEs unless the user asks about develo
 - **Dremio connector: README.** `https://raw.githubusercontent.com/memsql/dremio-singlestore/master/README.md`. The Dremio ARP connector: how pushdown is set in the ARP YAML file and how to install the connector and JDBC driver in Dremio.
 - **SAS CAS client library: README.** `https://raw.githubusercontent.com/singlestore-labs/sas-libclient/master/README.md`. The `libs2client` parallel read workflow for SAS CAS.
 - **VS Code extension: README.** `https://raw.githubusercontent.com/singlestore-labs/singlestore-vscode/main/README.md`. The SingleStore VS Code extension: connection profiles, running SQL, query history, and the object explorer.
-- **SQLTools driver: README.** `https://raw.githubusercontent.com/singlestore-labs/sqltools-singlestore-driver/main/README.md`. The SingleStore driver for SQLTools: connections, browsing objects, running queries, and creating procedures.
 - **IntelliJ plugin: README.** `https://raw.githubusercontent.com/singlestore-labs/singlestore-intellij-plugin/main/README.md`. The SingleStore IntelliJ plugin: requirements, connections, running SQL, and query history.
 - **Vim plugin: README.** `https://raw.githubusercontent.com/singlestore-labs/singlestore-vim/main/README.md`. Installing and configuring the SingleStore Vim client and its commands.
 - **Emacs client: README.** `https://raw.githubusercontent.com/singlestore-labs/singlestore-emacs/main/README.md`. Configuring the SingleStore Emacs client over TCP or WebSocket.
