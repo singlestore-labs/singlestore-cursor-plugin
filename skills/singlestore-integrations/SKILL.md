@@ -1,7 +1,7 @@
 ---
 name: singlestore-integrations
 description: >-
-  Use when the user wants to connect or integrate a third-party tool, driver, connector, or framework with SingleStore.
+  Use when the user wants to connect an app, driver, ORM, framework, or tool to SingleStore, or asks how a specific connector works.
 ---
 
 # SingleStore integrations
@@ -14,7 +14,7 @@ The sources are not ranked. Treat all of them as equal, and read more than one w
 
 If the sources disagree, report both and cite both. Do not pick one silently.
 
-If no source matches the question, say so and search the web for the integration's official documentation. Do not guess.
+If no source matches the question, say so and search the web for the integration's official documentation. Do not guess. If there is no SingleStore driver or connector, a standard MySQL client usually works. Prefer a SingleStore connector when one exists, and read the `singlestore-knowledge` skill for the compatibility gaps.
 
 Skip build and release instructions in READMEs unless the user asks about development.
 
@@ -56,6 +56,7 @@ Skip build and release instructions in READMEs unless the user asks about develo
 - **Entity Framework Core provider: README.** `https://raw.githubusercontent.com/memsql/SingleStore.EntityFrameworkCore/master/README.md`. Installing the EF Core provider, `UseSingleStore`, scaffolding, and the time zone and migration lock options.
 - **Entity Framework Core provider: website.** `https://docs.singlestore.com/cloud/developer-resources/connect-with-application-development-tools/connect-with-net-and-net-core/connect-using-entity-framework-core/`. EF Core features that SingleStore doesn't support, such as foreign keys and savepoints, and a CRUD example.
 - **Django backend: README.** `https://raw.githubusercontent.com/singlestore-labs/django-singlestore/main/README.md`. Configuring the Django backend, its table storage types, and its limitations.
+- **Django backend: blog guide.** `https://www.singlestore.com/blog/django-singlestore-integration-guide/`. Step-by-step Django Polls app tutorial with SingleStore: project setup, models, migrations, and many-to-many tables.
 - **Laravel driver: README.** `https://raw.githubusercontent.com/singlestore-labs/singlestoredb-laravel-driver/main/README.md`. Configuring the Laravel driver, persistent connections, and schema builder options such as sort keys and reference tables.
 - **Management API Go SDK: README.** `https://raw.githubusercontent.com/singlestore-labs/singlestore-go/main/README.md`. Installing the Go SDK for the SingleStore Management API. This is not the database driver.
 - **Hasura data connector: README.** `https://raw.githubusercontent.com/singlestore-labs/singlestore-hasura-connector/main/README.md`. The Hasura connector: its supported features, setup, and environment variables.
