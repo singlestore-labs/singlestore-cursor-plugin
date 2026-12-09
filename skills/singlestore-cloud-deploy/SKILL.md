@@ -383,19 +383,19 @@ conn = s2.connect(
 )
 ```
 
-Node.js (`mysql2`, MySQL wire-compatible):
+Node.js (`singlestore-nodejs`):
 
 ```js
-import mysql from "mysql2/promise";
+import singlestore from "singlestore-nodejs/promise";
 import fs from "node:fs";
-const pool = mysql.createPool({
+const pool = singlestore.createPool({
   host: process.env.S2_HOST, port: 3306,
   user: process.env.S2_USER, password: process.env.S2_PASSWORD,
   database: "myapp", ssl: { ca: fs.readFileSync("singlestore_bundle.pem") },
 });
 ```
 
-Go (`go-sql-driver/mysql`):
+Go (`github.com/singlestore-labs/go-singlestore-driver/v2`):
 
 ```go
 pem, err := os.ReadFile("singlestore_bundle.pem")
@@ -403,12 +403,12 @@ if err != nil { log.Fatal(err) }
 rootCAs := x509.NewCertPool()
 if !rootCAs.AppendCertsFromPEM(pem) { log.Fatal("invalid CA bundle") }
 // Register before sql.Open.
-if err := mysql.RegisterTLSConfig("singlestore", &tls.Config{RootCAs: rootCAs}); err != nil {
+if err := singlestore.RegisterTLSConfig("singlestore", &tls.Config{RootCAs: rootCAs}); err != nil {
     log.Fatal(err)
 }
 dsn := fmt.Sprintf("%s:%s@tcp(%s:3306)/myapp?tls=singlestore",
     os.Getenv("S2_USER"), os.Getenv("S2_PASSWORD"), os.Getenv("S2_HOST"))
-db, err := sql.Open("mysql", dsn)
+db, err := sql.Open("singlestore", dsn)
 ```
 
 Java: the **SingleStore JDBC driver** (`jdbc:singlestore://<host>:3306/myapp`). Enable TLS with
