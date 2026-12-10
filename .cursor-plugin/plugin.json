@@ -2,7 +2,7 @@
   "name": "singlestore",
   "displayName": "SingleStore",
   "version": "1.0.0",
-  "description": "Official SingleStore plugin for Cursor: hosted MCP, schema exploration, guardrailed SQL, and local Docker helpers.",
+  "description": "Official SingleStore plugin for Cursor: hosted MCP, schema exploration, SQL queries, and local Docker helpers.",
   "author": {
     "name": "SingleStore",
     "email": "connectors@singlestore.com"
@@ -19,17 +19,5 @@
     "skills"
   ],
   "logo": "assets/logo.svg",
-  "repository": "https://github.com/singlestore-labs/singlestore-cursor-plugin",
-  "homepage": "https://docs.singlestore.com/cloud/ai/singlestore-mcp-server/",
-  "variables": {
-    "type": "object",
-    "properties": {
-      "SINGLESTORE_ALLOW_WRITES": {
-        "type": "string",
-        "title": "Allow write SQL",
-        "description": "Local stdio MCP only: set to true to allow DML/DDL via run_sql after guardrail checks. Not used by hosted Helios, whose SQL agent is read-only by design. Default is read-only.",
-        "enum": ["true", "false"]
-      }
-    }
-  }
+  "repository": "https://github.com/singlestore-labs/singlestore-cursor-plugin"
 }

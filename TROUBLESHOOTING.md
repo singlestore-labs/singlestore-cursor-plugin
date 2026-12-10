@@ -1,10 +1,9 @@
 # Troubleshooting — SingleStore Cursor plugin
 
-## Local dev: plugin commands or rules not showing
+## Local dev: plugin commands or skills not showing
 
 - Sync to `~/.cursor/plugins/local/singlestore`, enable the local plugin in **Settings → Plugins**, reload—see README.
-- Run `npm ci && npm run build && npm run validate` after clone or companion/skill changes.
-- Plugin MCP guardrails need `companion/dist/mcp-hook.js` (from `npm run build`).
+- Run `npm run validate` from the plugin root after cloning or changing commands or skills.
 - Skills live under `skills/` (e.g. `singlestore-knowledge`); they are picked up with the plugin root—no extra manifest entry.
 
 ## Hosted MCP asks you to sign in, or returns 401 / “unauthorized”
@@ -25,16 +24,6 @@
   ```
 
   See [SingleStore MCP server documentation](https://docs.singlestore.com/cloud/ai/singlestore-mcp-server/).
-
-## Writes blocked
-
-- Default is read-only. On local stdio MCP, set **SINGLESTORE_ALLOW_WRITES** to `true` in plugin configuration to allow `run_sql` writes. The flag does not apply to hosted Helios.
-- Destructive SQL still prompts for approval via the guardrail hook.
-
-## Hook / guardrail errors
-
-- Run `npm run build` in the plugin repo so `companion/dist/mcp-hook.js` exists.
-- Hooks use `failClosed: true`; a broken hook blocks MCP calls until fixed.
 
 ## Local Docker (`singlestore-local`)
 

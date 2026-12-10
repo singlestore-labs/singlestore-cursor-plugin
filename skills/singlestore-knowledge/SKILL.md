@@ -17,7 +17,6 @@ description: >-
 
 | Layer | Where |
 | --- | --- |
-| Short always-on idioms | Rules `singlestore-sql`, `singlestore-guardrails` |
 | **This skill** | Architecture, table types, keys, indexes, compatibility, tuning |
 | Live schema / SQL | **`singlestore-explore`**, **`singlestore-query`**, MCP |
 | Official product docs | MCP **`search_knowledge_base`** |
@@ -37,7 +36,7 @@ description: >-
 - Slow queries, OOM, queueing, skew, **Repartition** / **Broadcast**
 - Debug/partial profiles, hints, engine variables (e.g. `enable_broadcast_left_join`)
 
-Skip the full reference for pure **`SELECT 1`** / connectivity checks if rules + MCP are enough.
+Skip the full reference for **`SELECT 1`** or other connectivity checks.
 
 ## Gather evidence (when the question is about *your* data)
 
@@ -46,8 +45,6 @@ Skip the full reference for pure **`SELECT 1`** / connectivity checks if rules +
 | Schema, keys | **`chat_with_query_tuning_agent`** or explore flow | **`run_sql`**: `SHOW CREATE TABLE`, `information_schema` |
 | Plans | Query tuning agent + query text | **`EXPLAIN`**, **`PROFILE`** (read-only) |
 | Docs only | **`search_knowledge_base`** | Same |
-
-**Writes:** Read-only by default; DML/DDL via **`run_sql`** needs **`SINGLESTORE_ALLOW_WRITES=true`** and guardrails for destructive SQL.
 
 ## How to answer
 

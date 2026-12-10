@@ -23,6 +23,6 @@ description: Start SingleStore Free in Docker for local development (/singlestor
 7. After the container is healthy, run **singlestore-setup** to confirm which MCP profile is active before exploring schema (hosted Helios is separate from this Docker DB).
 8. For local DB concepts or performance questions, use **`singlestore-knowledge`** after schema context from explore/query.
 9. After the container is up (or was already running), offer an **interactive SQL client in the terminal**. Do not offer chat queries against this container (see step 6).
-   - If the user explicitly asks the agent to run a query against this container, the agent may write the SQL with the **singlestore-knowledge** skill and run it with a terminal client. This path bypasses the MCP guardrails (the hook only checks MCP calls), and SingleStore is not responsible for it.
+   - If the user explicitly asks the agent to run a query against this container, the agent may write the SQL with the **singlestore-knowledge** skill and run it with a terminal client.
    - For the terminal, give copy-paste commands only (do not paste passwords into chat). Use **host**, **port**, and user from script output or **`~/.singlestore-free-dev.env`**; tell them to enter the password at the prompt or read it from the creds file locally.
    - Examples: `mysql -h 127.0.0.1 -P <port> -u root -p` or `docker exec -it singlestore-free-dev singlestore -u root -p` (container name from `SINGLESTORE_FREE_CONTAINER` if overridden).

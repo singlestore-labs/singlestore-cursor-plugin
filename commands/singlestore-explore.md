@@ -24,6 +24,6 @@ description: Summarize database schema with shard keys, sort keys, and indexes (
    - Pass the correct cluster/database parameters required by the tool.
 
 4. Produce a concise markdown summary grouped by table: inferred purpose, keys, store type, notable indexes.
-5. Flag tables missing **shard keys** on distributed workloads or obvious skew risks (apply plugin SQL rules). When explaining shard/sort keys or table types, use the **`singlestore-knowledge`** skill for accurate SingleStore terminology and tradeoffs.
-6. Stay read-only; no DDL/DML unless the user confirmed. On local stdio MCP, writes also require `SINGLESTORE_ALLOW_WRITES=true`. On hosted Helios the flag does not apply.
+5. Flag tables missing **shard keys** on distributed workloads or obvious skew risks. When explaining shard/sort keys or table types, use the **`singlestore-knowledge`** skill for accurate SingleStore terminology and tradeoffs.
+6. Stay read-only; no DDL/DML unless the user confirmed.
 7. Do **not** use **`search_knowledge_base`** as a substitute for live schema; it is for SingleStore documentation, not the user’s database.
