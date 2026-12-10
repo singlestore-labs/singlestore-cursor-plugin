@@ -26,14 +26,23 @@
 
 Use the `mysql` client if `execute_query` is missing, returns an error, or cannot run your SQL. The tool only accepts one read-only `SELECT` on a Starter database; dedicated clusters and statements such as `SHOW`, `EXPLAIN`, and DDL need a SQL client. The query tuning agent is for advice, not a fallback executor.
 
-For Helios, get the host, **port**, database, and database username from `get_connection_info` or **Clusters → Connect → CLI Client** in the [Cloud Portal](https://portal.singlestore.com). Use an existing SQL login with permission for the operation; MCP OAuth is not a MySQL password. Download the CA bundle from the portal, then run this in your terminal, substituting your connection details:
+For Helios, get the host, **port**, database, and database username from `get_connection_info` or **Clusters → Connect → CLI Client** in the [Cloud Portal](https://portal.singlestore.com). To connect without downloading a CA bundle, substitute those values below. `REQUIRED` encrypts the connection but does not verify the server certificate.
+
+```bash
+mysql -h HOST -P PORT -u DB_USER -p --ssl-mode=REQUIRED DB_NAME
+```
+
+Enter your database password at the prompt (not your MCP OAuth credentials), then run the SQL at `mysql>`. If your MySQL 8 client reports an authentication plugin mismatch, add `--default-auth=mysql_native_password` before the database name.
+
+To also verify the server certificate against SingleStore’s CA, download `singlestore_bundle.pem` from **Connect → CLI Client → TLS/SSL Certificate** and use its actual path:
 
 ```bash
 mysql --host=HOST --port=PORT --user=DB_USER --password \
-  --ssl-mode=VERIFY_IDENTITY --ssl-ca=/path/to/singlestore_bundle.pem --database=DB_NAME
+  --default-auth=mysql_native_password --database=DB_NAME \
+  --ssl-mode=VERIFY_CA --ssl-ca=/path/to/singlestore_bundle.pem
 ```
 
-Enter the password at the prompt, then run the SQL at `mysql>`. For local Docker, use the container's host, mapped port, and credentials instead (see below).
+For local Docker, use the container's host, mapped port, and credentials instead (see below).
 
 ## Local Docker (`singlestore-local`)
 
