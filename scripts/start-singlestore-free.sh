@@ -108,8 +108,8 @@ SingleStore Free is running locally.
 
 Connection hints saved to: ${CREDS_FILE}
 
-Next: use hosted Helios MCP for cloud clusters, or configure MCP stdio fallback
-for local TCP once DB-credential mode is available.
+Next: query this container with a terminal client (mysql or docker exec).
+The plugin's hosted Helios MCP works with cloud clusters only.
 
 OUT
 }

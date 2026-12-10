@@ -12,8 +12,12 @@ metadata:
 
 # Deploy to SingleStore Helios
 
-Walks through deploying to **SingleStore Helios** (managed cloud): account, cluster creation,
-schema/data migration, verification, and app configuration. Follow the steps in order.
+Start with the user's goal. Use only the section that answers their request and any prerequisites
+they still need. For “how do I …?” questions, explain the steps without carrying them out.
+Walk through the full deployment only if the user asks for end-to-end setup; skip work already done.
+
+For “How do I deploy from the portal?”, go directly to [Cloud Portal](#option-e-cloud-portal).
+If they only want the [portal link](https://portal.singlestore.com), give them the link and stop.
 
 SingleStore has no dedicated provisioning CLI. Provisioning goes through the hosted **MCP
 `create_cluster` tool**, the **Management API** (`https://api.singlestore.com`), the **Terraform
@@ -35,7 +39,10 @@ the workspace names.
 - Creating, resizing, suspending, or deleting clusters, and running DDL/DML, are **write
   operations**. Show the exact command, tool call, or request body and get **explicit user
   confirmation** first.
-- Steps 4–6 run SQL from a terminal client. Give the user the exact commands without passwords.
+- For SQL on Starter, use `execute_query` for one read-only `SELECT` at a time (up to 100 rows).
+  If it fails, is unavailable, or doesn't support the cluster or statement, give the user the SQL
+  to [run with `mysql` in their terminal](../../TROUBLESHOOTING.md#run-sql-with-mysql-in-a-terminal).
+  Use `chat_with_query_tuning_agent` only for tuning advice, not SQL execution.
 - **Never** ask the user to paste API keys or passwords into chat. Store the Management API key in
   a shell env var or secrets manager (see Step 2).
 - Always confirm before `DROP`, `TRUNCATE`, `DELETE`/`UPDATE` without `WHERE`, or terminating a cluster.
@@ -45,7 +52,8 @@ the workspace names.
 
 ## Step 1: Sign up for SingleStore Helios
 
-Ask: **"Do you already have a SingleStore Cloud Portal account?"**
+For account setup, ask whether the user already has a SingleStore Cloud Portal account if that
+isn't known.
 
 If not, explain:
 
@@ -54,8 +62,8 @@ If not, explain:
 > (shared cluster, 1 GB compressed storage, **not for production**) and trial credits are
 > available to get started.
 
-Sign up at <https://portal.singlestore.com>. Wait for the user to confirm they are in the portal
-before continuing.
+Sign up at <https://portal.singlestore.com>. If helping with a live deployment that requires a
+new account, continue once the user has signed in.
 
 Note the **edition/project**: clusters belong to a **project** (editions: **Shared**, **Standard**,
 **Enterprise**). Production workloads should not run on the Shared edition.
@@ -114,7 +122,8 @@ Or, with the plugin's MCP server enabled, call **`ping`**, **`list_organizations
 
 ## Step 3: Create a cluster
 
-Provisioning is a **mutating** operation - confirm with the user first. Gather:
+When provisioning on the user's behalf, confirm before creating the cluster. Gather only the
+inputs needed for the chosen method and edition:
 
 | Input | How to get it |
 | --- | --- |
@@ -258,8 +267,16 @@ CREATE CLUSTER 'my-app-prod' IN REGION 'us-west-2' USING PROVIDER 'AWS'
 
 ### Option E: Cloud Portal
 
-**Clusters -> Create cluster**: pick project, cloud/region, size, firewall, then save the
-generated admin password.
+1. Sign in to the [SingleStore Cloud Portal](https://portal.singlestore.com), select your
+   organization and project, and open **Clusters → Create cluster**.
+2. Choose **Starter** for free development/testing or **Standard** or **Enterprise** for a
+   dedicated production cluster. Select an available region. For a dedicated cluster, also
+   choose a size and configure the allowed network ranges.
+3. Review the settings and any cost, then select **Create**. If the portal shows a generated
+   admin password, save it in your secrets manager.
+
+No Management API key or MCP sign-in is needed for the portal. For a portal how-to, stop here;
+continue to migration or app setup only if requested.
 
 ## Step 4: Connect, set up TLS, and create the application user
 
@@ -336,24 +353,15 @@ singlestore -h <endpoint> -P 3306 -u admin -p \
 
 ## Step 6: Verify the deployment
 
-```bash
-singlestore -h <endpoint> -P 3306 -u admin -p \
-  --ssl-ca=./singlestore_bundle.pem --ssl-mode=VERIFY_CA -e "SHOW DATABASES; SELECT 1"
-```
+On Starter, find `cluster_id` with `get_onboarding_status`. Call `execute_query` with that ID,
+the chosen `organization_id`, and `sql: "SELECT DATABASE() AS db, 1 AS ok"`. Success verifies
+MCP access, not an application's SQL login.
 
-Then check objects (read-only):
-
-```sql
-SHOW TABLES;
-SHOW CREATE TABLE <table>;   -- confirm SHARD KEY / SORT KEY / table type
-```
-
-With MCP: `get_cluster` for state/endpoint. The hosted MCP has no `run_sql`; use
-`chat_with_query_tuning_agent` for read-only schema checks (it requires the Aura / Query Tuning
-app to be enabled and authorized for the user's org; if it returns an authorization error, fall
-back to the terminal client or the stdio MCP `run_sql`).
-
-Run a representative query and `EXPLAIN` it; use `singlestore-knowledge` for tuning.
+If `execute_query` doesn't work, the cluster is dedicated, or you need to test the app login,
+use [terminal `mysql`](../../TROUBLESHOOTING.md#run-sql-with-mysql-in-a-terminal) with the actual
+host, port, database, and user. Run the same `SELECT` there. For exact table definitions and
+plans, run `SHOW CREATE TABLE` and `EXPLAIN` in that client; use `singlestore-knowledge` to
+interpret the results.
 
 ## Step 7: Update application config
 

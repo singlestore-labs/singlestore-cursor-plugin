@@ -5,23 +5,12 @@ description: Summarize database schema with shard keys, sort keys, and indexes (
 
 # /singlestore:explore — Schema summary
 
-1. If connection status is unknown, run **singlestore-setup** first (OAuth sign-in, **`ping`**, profile detection).
-2. Ask which **cluster** and **database** to explore if not specified. Use **`list_clusters`** / **`get_cluster`** for Helios cluster metadata (name, state, region, endpoint). **`resume_cluster`** first if the cluster is **SUSPENDED**.
-3. Choose a **schema introspection path** based on available MCP tools:
+1. If connection status is unknown, run **singlestore-setup** first (OAuth sign-in, **`ping`**, organization selection).
+2. Ask which **cluster** and **database** to explore if not specified. Use **`get_onboarding_status`** to find Starter clusters and their databases; use **`list_clusters`** / **`get_cluster`** for dedicated cluster metadata. If the cluster is suspended, confirm before calling **`resume_cluster`**.
+3. **Introspect the schema:**
 
-   ### Path A — Hosted Helios (default plugin MCP)
-
-   - Prefer **`chat_with_query_tuning_agent`** with a clear read-only request, for example:
-     - List databases (`SHOW DATABASES` or equivalent).
-     - For the chosen database: tables, columns, **shard keys**, **sort keys**, rowstore vs columnstore, indexes (including vector/full-text).
-     - Use only read-only SQL; the agent must not execute DDL/DML.
-   - Include **cluster name or `cluster_id`** and **database name** in the agent message.
-   - If the agent errors (e.g. Aura Query Tuning app not installed), report that and switch to Path B or ask the user to enable the app.
-
-   ### Path B — Local stdio MCP (`uvx singlestore-mcp-server start`)
-
-   - Use **`run_sql`** against `information_schema` and/or **`SHOW CREATE TABLE`**, **`SHOW INDEX`**, etc.
-   - Pass the correct cluster/database parameters required by the tool.
+   - On Starter, call **`execute_query`** with `organization_id`, `cluster_id`, and one read-only `SELECT` per call. For example: `SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE() ORDER BY table_name`. Filter column and index queries by table when needed; the tool returns at most 100 rows per call.
+   - If the tool fails or is unavailable, the target isn't Starter, or you need `SHOW CREATE TABLE` / `SHOW INDEX` for exact keys and storage details, give the user those statements to [run with `mysql` in their terminal](../TROUBLESHOOTING.md#run-sql-with-mysql-in-a-terminal), and tell them to reply `"Connect mysql"` if they want the connection string and `mysql` command. When the user sends `"Connect mysql"`, call **`get_connection_info`** for the target cluster and show the connection string and ready-to-run `mysql` command. Use the output they share to finish the summary.
 
 4. Produce a concise markdown summary grouped by table: inferred purpose, keys, store type, notable indexes.
 5. Flag tables missing **shard keys** on distributed workloads or obvious skew risks. When explaining shard/sort keys or table types, use the **`singlestore-knowledge`** skill for accurate SingleStore terminology and tradeoffs.
