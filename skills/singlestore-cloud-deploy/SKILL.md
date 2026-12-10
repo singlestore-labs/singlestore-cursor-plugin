@@ -35,20 +35,13 @@ the workspace names.
 - Creating, resizing, suspending, or deleting clusters, and running DDL/DML, are **write
   operations**. Show the exact command, tool call, or request body and get **explicit user
   confirmation** first.
-- `SINGLESTORE_ALLOW_WRITES` and the plugin hook only inspect **SQL** sent to local stdio MCP `run_sql`. Hosted Helios SQL is read-only by design (query tuning agent), so the flag is not needed there
-  (local stdio MCP). They do **not** gate cluster tools (`create_cluster`, `suspend_cluster`,
-  `resume_cluster`), `chat_with_*` agents, `curl`/Terraform/SDK calls, or terminal SQL clients.
-  Confirmation in chat is the control for those.
-- The hosted MCP server has no `run_sql`. The user/CLI steps below (Steps 4-6) run SQL from a
-  terminal client, which bypasses the MCP hook. Give the user the exact commands; do not put
-  passwords in them.
+- Steps 4–6 run SQL from a terminal client. Give the user the exact commands without passwords.
 - **Never** ask the user to paste API keys or passwords into chat. Store the Management API key in
   a shell env var or secrets manager (see Step 2).
 - Always confirm before `DROP`, `TRUNCATE`, `DELETE`/`UPDATE` without `WHERE`, or terminating a cluster.
 - Do not use `0.0.0.0/0` firewall ranges for production; use the app's egress IPs or Private
   Link / Private Service Connect.
-- Generated DDL must state **shard key, sort key (if any), and table type** (see rules and
-  `singlestore-knowledge`).
+- Generated DDL must state **shard key, sort key (if any), and table type** (see `singlestore-knowledge`).
 
 ## Step 1: Sign up for SingleStore Helios
 
