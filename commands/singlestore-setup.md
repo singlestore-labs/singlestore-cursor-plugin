@@ -1,15 +1,15 @@
 ---
 name: singlestore-setup
-description: Connect to SingleStore via hosted MCP (/singlestore:setup). Sign in with OAuth, ping MCP, pick an organization, then report capabilities.
+description: Connect to SingleStore via hosted MCP (/singlestore:setup). Verify OAuth sign-in, select an organization, and report capabilities.
 ---
 
 # /singlestore:setup — Connect and verify
 
-1. Confirm MCP server **`singlestore`** is enabled (`https://mcp.singlestore.com/mcp` in plugin [`mcp.json`](../mcp.json)). It uses OAuth, so no API key is needed. If Cursor shows the server as needing sign-in, have the user sign in through the browser prompt, or re-authenticate `singlestore` from Cursor's MCP settings.
-2. **Health check.** Call **`ping`** only if this tool is available for the user. On auth failure (401, "unauthorized", or repeated sign-in prompts), ask the user to re-authenticate the `singlestore` server.
-3. **Confirm the hosted server.** The plugin supports only the hosted Helios MCP server (`mcp.singlestore.com`). If `singlestore` points anywhere else, tell the user the plugin expects the hosted URL from [`mcp.json`](../mcp.json), skip further MCP calls, and use the terminal fallback in step 9 for SQL.
-4. **List organizations.** Call **`list_organizations`** (no arguments). Show each organization's **name** and **`organization_id`**.
-   - **None:** stop and say the signed-in account has no organizations.
+1. Confirm MCP server **`singlestore`** is enabled and points to `https://mcp.singlestore.com/mcp` as configured in [`mcp.json`](../mcp.json). If it points elsewhere, tell the user the expected URL.
+2. The hosted server uses OAuth, not an API key. If Cursor prompts for sign-in, have the user complete it in the browser.
+3. **Verify the connection and list organizations.** Call **`list_organizations`** (no arguments). A successful response verifies the signed-in MCP session. On a 401 or repeated sign-in prompts, ask the user to re-authenticate `singlestore` in Cursor's MCP settings. If the tool is unavailable or the server is unreachable, use step 9.
+4. **Select an organization from that response.** Show each organization's **name** and **`organization_id`**.
+   - **None:** stop and say the connection succeeded but no organizations are visible to the signed-in account.
    - **One:** use it, and say which organization you are using.
    - **More than one:** stop and ask the user to pick one by name. Do not call **`list_projects`**, **`list_clusters`**, or any other organization-scoped tool until they choose. If they already named an organization in this chat, use that one.
 5. **Prove management access** for the chosen **`organization_id`** (hosted tools require it):
@@ -22,8 +22,7 @@ description: Connect to SingleStore via hosted MCP (/singlestore:setup). Sign in
 
    | Area | Tools |
    | --- | --- |
-   | Health | `ping` |
-   | Organization | `list_organizations` |
+   | Connection and organization selection | `list_organizations` |
    | Starter discovery and SQL | `get_onboarding_status`, `get_connection_info`, `execute_query` |
    | Helios control plane (need `organization_id`) | `list_projects`, `list_clusters`, `get_cluster`, `suspend_cluster`, `resume_cluster`, `get_audit_logs`, `get_usage` |
    | Docs / knowledge (need `organization_id`) | `list_knowledge_sources`, `search_knowledge_base`, `read_knowledge_document` |

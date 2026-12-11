@@ -5,7 +5,7 @@ description: Summarize database schema with shard keys, sort keys, and indexes (
 
 # /singlestore:explore — Schema summary
 
-1. If connection status is unknown, run **singlestore-setup** first (OAuth sign-in, **`ping`**, organization selection).
+1. If the connection status or selected organization is unknown, run **`/singlestore:setup`** first.
 2. To find the target cluster, call **`get_onboarding_status`** with the selected `organization_id` and check both `starter_clusters` and `dedicated_clusters`. Use the reported Starter database when available. Ask which cluster or database to explore if the target is unclear. If the cluster is suspended, confirm before calling **`resume_cluster`**.
 3. **Introspect the schema:**
 

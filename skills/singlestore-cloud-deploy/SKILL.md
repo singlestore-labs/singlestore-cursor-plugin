@@ -117,8 +117,9 @@ curl -s https://api.singlestore.com/v2/projects \
   -H "Authorization: Bearer $S2_API_KEY" -H 'accept: application/json'
 ```
 
-Or, with the plugin's MCP server enabled, call **`ping`**, **`list_organizations`**, then
-**`list_projects`** / **`list_clusters`**. See `/singlestore:setup`.
+For hosted MCP, call **`list_organizations`** to verify the OAuth session, then use
+**`list_projects`** or **`list_clusters`** for the selected organization. These calls do not
+test the Management API key. See `/singlestore:setup`.
 
 ## Step 3: Create a cluster
 
