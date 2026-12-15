@@ -1,0 +1,7 @@
+business_justification: >
+  Official SingleStore plugin for Cursor (MCP configuration, slash commands,
+  rules, and a knowledge skill) that helps developers connect Cursor to
+  SingleStore. It contains only open, publicly documented integration code and
+  no proprietary SingleStore information, credentials, or internal data.
+license: MIT
+primary_contact: psharma-1909

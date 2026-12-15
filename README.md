@@ -30,10 +30,10 @@ Entry point: [`skills/singlestore-knowledge/SKILL.md`](skills/singlestore-knowle
 
 ## MCP profiles
 
-| Transport | Config | Typical SQL path |
-| --- | --- | --- |
-| **Hosted Helios** (plugin default) | `mcp.json` → `https://mcp.singlestore.com/mcp` | Management tools (`list_clusters`, …); schema/query via **`chat_with_query_tuning_agent`** when Aura is enabled—not direct **`run_sql`**. |
-| **Local stdio** | `uvx singlestore-mcp-server start` | Direct **`run_sql`** (see fallback below). |
+| Transport                          | Config                                         | Typical SQL path                                                                                                                  |
+| ---------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **Hosted Helios** (plugin default) | `mcp.json` → `https://mcp.singlestore.com/mcp` | Management tools (`list_clusters`, …); schema/query via `chat_with_query_tuning_agent` when Aura is enabled—not direct `run_sql`. |
+| **Local stdio**                    | `uvx singlestore-mcp-server start`             | Direct `run_sql` (see fallback below).                                                                                            |
 
 Commands **singlestore-setup**, **singlestore-explore**, and **singlestore-query** branch on which tools the connected server exposes.
 
@@ -61,10 +61,9 @@ Requires Python 3.10+ and [uvx](https://docs.astral.sh/uv/guides/tools/). OAuth 
 Copy or sync this repository into Cursor’s **local plugins** directory so the plugin loads from a fixed install path (works when this repo is open or when your day-to-day workspace is a different project).
 
 1. **Sync the plugin tree** (from your clone of this repo):
-
    ```bash
-   PLUGIN_SRC=/path/to/singlestore-cursor-plugin
-   PLUGIN_DST="${HOME}/.cursor/plugins/local/singlestore"
+    PLUGIN_SRC=/path/to/singlestore-cursor-plugin
+    PLUGIN_DST="${HOME}/.cursor/plugins/local/singlestore"
 
    mkdir -p "$(dirname "$PLUGIN_DST")"
    rsync -av --delete \
