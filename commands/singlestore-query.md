@@ -6,7 +6,7 @@ description: Natural language to read-only SQL via MCP (/singlestore:query).
 # /singlestore:query — Natural language SQL
 
 1. Confirm MCP **`singlestore`** is connected (**singlestore-setup** if needed). Note whether the server is **hosted Helios** or **local stdio** (see setup step 5).
-2. Interpret the question as **SingleStore SQL** (shard/sort keys, rowstore/columnstore); follow plugin SQL rules. For SingleStore concepts, physical design, or tuning, read **`singlestore-knowledge`** (`skills/singlestore-knowledge/SKILL.md` and `reference.md` sections as needed) before finalizing recommendations.
+2. Interpret the question as **SingleStore SQL**. For shard/sort keys, rowstore vs columnstore, or tuning, read **`singlestore-knowledge`** (`skills/singlestore-knowledge/SKILL.md` and `reference.md` sections as needed) before finalizing recommendations.
 3. Generate SQL that is **read-only** when possible (`SELECT`, `SHOW`, `EXPLAIN`, `DESCRIBE`).
 4. **Execute** using the path that matches the MCP profile:
 
@@ -17,8 +17,6 @@ description: Natural language to read-only SQL via MCP (/singlestore:query).
 
 5. Summarize results; truncate wide result sets and offer to refine the query.
 6. **Writes** (`INSERT`/`UPDATE`/`DELETE`/DDL):
-   - Require **`SINGLESTORE_ALLOW_WRITES=true`** (plugin Configure) for **`run_sql`** on stdio MCP.
    - Hosted agents are read-only for DDL/DML by design; do not ask agents to mutate data.
    - Require explicit user confirmation for destructive or unbounded writes.
-7. If a **guardrail hook** denies **`run_sql`**, explain read-only mode and how to enable writes safely.
-8. If hosted agents are unavailable (missing Aura app), recommend **stdio MCP** or enabling Query Tuning in the portal.
+7. If hosted agents are unavailable (missing Aura app), recommend **stdio MCP** or enabling Query Tuning in the portal.

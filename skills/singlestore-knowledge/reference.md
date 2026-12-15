@@ -1,6 +1,6 @@
 # SingleStore knowledge reference
 
-Reference for the **`singlestore-knowledge`** plugin skill: **fundamentals** (architecture, sharding, table types, keys, indexes) and **query tuning** (profiles, skew, hints, engine variables). For user-specific advice, combine with live schema via **`singlestore-explore`** / MCP; follow plugin **guardrails** on writes and destructive DDL.
+Reference for the **`singlestore-knowledge`** plugin skill: **fundamentals** (architecture, sharding, table types, keys, indexes) and **query tuning** (profiles, skew, hints, engine variables). For user-specific advice, combine this reference with live schema from **`singlestore-explore`** / MCP.
 
 | Section | Use for |
 | --- | --- |
