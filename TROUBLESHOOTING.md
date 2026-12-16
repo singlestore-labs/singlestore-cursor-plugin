@@ -17,13 +17,32 @@
 ## Hosted MCP unreachable (timeout, DNS, corporate proxy)
 
 - Check network access to `mcp.singlestore.com`.
-- Use **stdio fallback** in user MCP settings:
+- If you're behind a corporate proxy or firewall, allow HTTPS to `mcp.singlestore.com`.
+- Restart the `singlestore` server from Cursor's MCP settings, then retry.
+- While MCP is unavailable, [use `mysql` in a terminal](#run-sql-with-mysql-in-a-terminal).
+- See [SingleStore MCP server documentation](https://docs.singlestore.com/cloud/ai/singlestore-mcp-server/).
 
-  ```bash
-  uvx singlestore-mcp-server start
-  ```
+## Run SQL with mysql in a terminal
 
-  See [SingleStore MCP server documentation](https://docs.singlestore.com/cloud/ai/singlestore-mcp-server/).
+Use the `mysql` client if `execute_query` is missing, returns an error, or cannot run your SQL. The tool only accepts one read-only `SELECT` on a Starter database; dedicated clusters and statements such as `SHOW`, `EXPLAIN`, and DDL need a SQL client. The query tuning agent is for advice, not a fallback executor.
+
+For Helios, get the host, **port**, database, and database username from `get_connection_info` or **Clusters → Connect → CLI Client** in the [Cloud Portal](https://portal.singlestore.com). To connect without downloading a CA bundle, substitute those values below. `REQUIRED` encrypts the connection but does not verify the server certificate.
+
+```bash
+mysql -h HOST -P PORT -u DB_USER -p --ssl-mode=REQUIRED DB_NAME
+```
+
+Enter your database password at the prompt (not your MCP OAuth credentials), then run the SQL at `mysql>`. If your MySQL 8 client reports an authentication plugin mismatch, add `--default-auth=mysql_native_password` before the database name.
+
+To also verify the server certificate against SingleStore’s CA, download `singlestore_bundle.pem` from **Connect → CLI Client → TLS/SSL Certificate** and use its actual path:
+
+```bash
+mysql --host=HOST --port=PORT --user=DB_USER --password \
+  --default-auth=mysql_native_password --database=DB_NAME \
+  --ssl-mode=VERIFY_CA --ssl-ca=/path/to/singlestore_bundle.pem
+```
+
+For local Docker, use the container's host, mapped port, and credentials instead (see below).
 
 ## Local Docker (`singlestore-local`)
 

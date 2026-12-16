@@ -464,7 +464,7 @@ Column group indexes take a lot of space and take significant time to update whe
 
 ## Debug Profiles and Analysis
 
-* For slow queries, obtain a **debug profile** (or ask the user to paste JSON) before recommending structural changes. On Helios, use **`chat_with_query_tuning_agent`** with the query and cluster context; on stdio MCP, use read-only **`run_sql`** with **`PROFILE`** / **`EXPLAIN`** where allowed.  
+* For slow queries, ask for a **debug profile** or `EXPLAIN` output from terminal `mysql` before recommending structural changes. On Helios, `chat_with_query_tuning_agent` can help interpret that output; it is not the SQL execution path.
 * Debug profiles include engine variables, statistics, histograms, and column cardinality—use them to validate guesses about repartition, broadcast, and segment elimination.  
 * Profile depth: **regular** (baseline), **debug** (+ variables and stats), **extended** (per-partition step detail).
 

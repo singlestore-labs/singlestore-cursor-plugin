@@ -28,33 +28,11 @@ Cursor plugin for [SingleStore](https://www.singlestore.com/): connect to hosted
 
 Entry point: [`skills/singlestore-knowledge/SKILL.md`](skills/singlestore-knowledge/SKILL.md). Cursor discovers skills under the plugin `skills/` directory.
 
-## MCP profiles
+## MCP server
 
-| Transport                          | Config                                         | Typical SQL path                                                                                                                  |
-| ---------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| **Hosted Helios** (plugin default) | `mcp.json` → `https://mcp.singlestore.com/mcp` | Management tools (`list_clusters`, …); schema/query via `chat_with_query_tuning_agent` when Aura is enabled—not direct `run_sql`. |
-| **Local stdio**                    | `uvx singlestore-mcp-server start`             | Direct `run_sql` (see fallback below).                                                                                            |
-
-Commands **singlestore-setup**, **singlestore-explore**, and **singlestore-query** branch on which tools the connected server exposes.
+The plugin uses the hosted SingleStore MCP server at `https://mcp.singlestore.com/mcp` (`mcp.json`). Use **`execute_query`** to run one read-only `SELECT` on a Starter database (up to 100 rows). If it fails, is unavailable, or doesn't support your cluster or statement, [run the SQL with `mysql` in your terminal](TROUBLESHOOTING.md#run-sql-with-mysql-in-a-terminal). **`chat_with_query_tuning_agent`** is for tuning advice, not for executing SQL.
 
 The hosted MCP server is built around Helios clusters and needs a SingleStore account. It signs in with OAuth. It cannot reach a local Docker SingleStore instance. For that container, query from a terminal client (see [TROUBLESHOOTING.md](TROUBLESHOOTING.md)).
-
-## Local MCP fallback
-
-If hosted MCP is unreachable, configure the local stdio server as `singlestore` (see [TROUBLESHOOTING.md](TROUBLESHOOTING.md)). What `run_sql` can execute depends on the MCP server and database permissions; the plugin does not filter SQL.
-
-```json
-{
-  "mcpServers": {
-    "singlestore": {
-      "command": "uvx",
-      "args": ["singlestore-mcp-server", "start"]
-    }
-  }
-}
-```
-
-Requires Python 3.10+ and [uvx](https://docs.astral.sh/uv/guides/tools/). OAuth is handled by the MCP server.
 
 ## Local plugin load (no marketplace)
 
@@ -80,15 +58,6 @@ Copy or sync this repository into Cursor’s **local plugins** directory so the 
 
 After plugin changes in your dev clone, run the **rsync** step again (or pull in the installed clone) to refresh `~/.cursor/plugins/local/singlestore`.
 
-### MCP authentication (local load)
-
-The hosted server uses OAuth, so no API key is needed for MCP.
-
-| Where | MCP config |
-| --- | --- |
-| **Plugin install** | Plugin [`mcp.json`](mcp.json) already uses OAuth (`CLIENT_ID` + scopes). Reload, then sign in when prompted. |
-| **Any workspace** | User/workspace MCP settings with the same URL and `auth` block as plugin [`mcp.json`](mcp.json). |
-
 ## Development
 
 Validate the plugin manifest, commands, skills, and MCP configuration with Node.js 18 or later:
@@ -96,8 +65,6 @@ Validate the plugin manifest, commands, skills, and MCP configuration with Node.
 ```bash
 npm run validate
 ```
-
-Tested hosted MCP: `https://mcp.singlestore.com/mcp`. Local stdio fallback: PyPI `singlestore-mcp-server` (see [MCP server docs](https://docs.singlestore.com/cloud/ai/singlestore-mcp-server/)).
 
 ## License
 

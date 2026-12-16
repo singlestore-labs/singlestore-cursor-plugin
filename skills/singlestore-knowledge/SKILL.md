@@ -40,11 +40,14 @@ Skip the full reference for **`SELECT 1`** or other connectivity checks.
 
 ## Gather evidence (when the question is about *your* data)
 
-| Need | Hosted Helios | Local stdio MCP |
-| --- | --- | --- |
-| Schema, keys | **`chat_with_query_tuning_agent`** or explore flow | **`run_sql`**: `SHOW CREATE TABLE`, `information_schema` |
-| Plans | Query tuning agent + query text | **`EXPLAIN`**, **`PROFILE`** (read-only) |
-| Docs only | **`search_knowledge_base`** | Same |
+| Need | How to get it |
+| --- | --- |
+| Schema, keys | On Starter, use `execute_query` for one read-only `SELECT` against `information_schema` or follow `singlestore-explore`. |
+| Plans | Ask for `EXPLAIN` / `PROFILE` output from terminal `mysql`. Use `chat_with_query_tuning_agent` for advice about the plan, not to execute statements. |
+| Docs only | **`search_knowledge_base`** |
+
+If `execute_query` fails, is unavailable, or doesn't support the cluster or SQL, give the user the
+statement to [run with `mysql` in their terminal](../../TROUBLESHOOTING.md#run-sql-with-mysql-in-a-terminal).
 
 ## How to answer
 
